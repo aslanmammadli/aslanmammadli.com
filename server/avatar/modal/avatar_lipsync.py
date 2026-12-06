@@ -88,7 +88,7 @@ gpu_image = (
 
 
 @app.cls(image=gpu_image, gpu="A10G", volumes={f"{MT}/results": cache}, timeout=1800,
-         scaledown_window=120, secrets=[secret])
+         scaledown_window=600, secrets=[secret])
 class Lipsync:
     @modal.enter()
     def load(self):
@@ -125,9 +125,30 @@ class Lipsync:
         w = WhisperModel.from_pretrained(rt.args.whisper_dir).to(device=device, dtype=rt.weight_dtype).eval()
         w.requires_grad_(False)
         rt.whisper = w
+
+        # read avatar frames from the volume in parallel (one by one took ~2.5 min per face)
+        import cv2
+        from concurrent.futures import ThreadPoolExecutor
+        pool = ThreadPoolExecutor(48)
+        def read_imgs(paths):
+            return list(pool.map(cv2.imread, paths))
+        rt.read_imgs = read_imgs
+
+        # warm up CUDA and the audio path so the first sentence is not slow
+        import numpy as np, soundfile as sf
+        warm = "/tmp/warm.wav"
+        sf.write(warm, np.zeros(16000, dtype="float32"), 16000)
+        feats, librosa_len = rt.audio_processor.get_audio_feature(warm, weight_dtype=rt.weight_dtype)
+        rt.audio_processor.get_whisper_chunk(feats, device, rt.weight_dtype, rt.whisper, librosa_len,
+                                             fps=24, audio_padding_length_left=2, audio_padding_length_right=2)
         rt.fp = FaceParsing(left_cheek_width=90, right_cheek_width=90)
         self.rt = rt
         self.avatars = {}
+        # load the default avatar's faces now, so a warm container answers in seconds
+        for c in AVATARS[DEFAULT]["clips"]:
+            path = Path(f"{MT}/results/v15/avatars/{DEFAULT}_{c}/latents.pt")
+            if path.exists():
+                self.avatar(DEFAULT, c)
 
     def avatar(self, who: str, clip: str):
         key = f"{who}_{clip}"
@@ -142,6 +163,10 @@ class Lipsync:
             if not ready:
                 cache.commit()
         return self.avatars[key]
+
+    @modal.method()
+    def ping(self):
+        return "warm"
 
     @modal.method()
     def prepare(self, who: str = DEFAULT):
@@ -198,6 +223,14 @@ def api():
         t2 = time.time()
         return Response(mp4, media_type="video/mp4",
                         headers={"X-Timing": f"voice={t1-t0:.1f}s lipsync={t2-t1:.1f}s"})
+
+    @web.post("/warm")
+    def warm_route(x_avatar_secret: str = Header(default="")):
+        if not os.environ.get("AVATAR_SECRET") or x_avatar_secret != os.environ["AVATAR_SECRET"]:
+            raise HTTPException(401, "unauthorized")
+        Lipsync().ping.spawn()
+        Voice().speak.spawn("hi", "am_michael")
+        return {"ok": True}
 
     @web.get("/health")
     def health():

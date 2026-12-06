@@ -107,10 +107,13 @@ buildWho(); swapTo(AV[who].idle[0], false);
 
 /* lip sync test: Google sign in comes from /avatar on this same site */
 function gtoken(){ try{ const a = JSON.parse(localStorage.getItem("avatar.auth")||"null"); return a && a.exp > Date.now() ? a.token : null; }catch{ return null; } }
+// wake the GPU as soon as the page opens, and keep it warm while the page stays open
+function warm(){ const tk = gtoken(); if (tk) fetch("/avatar/api/warm", { method:"POST", headers:{ Authorization:"Bearer "+tk } }).catch(()=>{}); }
+warm(); setInterval(() => { if (!document.hidden) warm(); }, 8*60*1000);
 $("speak").onclick = async () => {
   const tk = gtoken();
   if (!tk) { $("st").innerHTML = 'Sign in first on <a href="/avatar" style="color:#4fc1c6">/avatar</a>, then come back.'; return; }
-  $("speak").disabled = true; $("st").textContent = "Rendering on the GPU. First time can take 1 to 3 minutes.";
+  $("speak").disabled = true; $("st").textContent = "Rendering. If the GPU was asleep, the first one takes about a minute.";
   const t0 = Date.now();
   try {
     const emotion = isIdle(cur) ? AV[who].idle[0] : cur;
