@@ -50,7 +50,7 @@ class Voice:
 # ---------- lip sync (GPU) ----------
 MT = "/musetalk"
 gpu_image = (
-    modal.Image.from_registry("nvidia/cuda:11.8.0-cudnn8-runtime-ubuntu22.04", add_python="3.10")
+    modal.Image.from_registry("nvidia/cuda:11.8.0-cudnn8-runtime-ubuntu22.04", add_python="3.11")
     .apt_install("git", "ffmpeg", "libgl1", "libglib2.0-0", "wget")
     .pip_install("torch==2.0.1", "torchvision==0.15.2", "torchaudio==2.0.2",
                  index_url="https://download.pytorch.org/whl/cu118")
@@ -58,7 +58,9 @@ gpu_image = (
                  "soundfile==0.12.1", "transformers==4.39.2", "huggingface_hub==0.30.2", "librosa==0.11.0",
                  "einops==0.8.1", "omegaconf", "ffmpeg-python", "moviepy==1.0.3", "gdown", "requests",
                  "imageio[ffmpeg]", "openmim", "fastapi[standard]")
+    .pip_install("cython", "setuptools<70", "wheel")
     .run_commands(
+        "pip install --no-build-isolation chumpy xtcocotools",
         "mim install mmengine 'mmcv==2.0.1' 'mmdet==3.1.0' 'mmpose==1.1.0'",
         f"git clone --depth 1 https://github.com/TMElyralab/MuseTalk {MT}",
         f"cd {MT} && mkdir -p models/musetalkV15 models/dwpose models/face-parse-bisent models/sd-vae models/whisper",
