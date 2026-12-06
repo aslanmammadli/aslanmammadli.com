@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>English Tutor</title>
+<link rel="icon" href="/favicon-32.png">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;800&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f7fb,#0b1433);--card:light-dark(#fff,#121d45);--ink:light-dark(#0b1433,#eef2ff);--soft:light-dark(#5b6585,#a9b3d6);--line:light-dark(#dfe5f0,#25316a);--acc:#3b4fd8;--hot:#e8452c;--ok:#1f9d6b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif}
+h1,h2{font-family:"Red Hat Display",sans-serif;margin:0;line-height:1.05}
+h1{font-size:clamp(28px,4vw,40px);font-weight:800}
+h2{font-size:18px;font-weight:600}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(18px,3vw,40px) max(4vw,16px)}
+header{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+header p{margin:6px 0 0;color:var(--soft)}
+.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.stage{position:relative;aspect-ratio:4/3;border-radius:18px;overflow:hidden;background:radial-gradient(120% 90% at 50% 10%,#3b4fd8 0%,#0b1433 70%)}
+.stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s}
+.stage.live video{opacity:1}
+.ph{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#eef2ff;padding:24px}
+.ph svg{width:72px;height:72px;opacity:.85}
+.ph b{display:block;font:800 22px "Red Hat Display",sans-serif;margin-top:10px}
+.ph span{color:#c6cdf2;font-size:15px}
+.stage.live .ph{display:none}
+.badge{position:absolute;left:14px;top:14px;display:flex;gap:8px;align-items:center;background:#0b1433cc;color:#fff;border-radius:99px;padding:6px 12px;font-size:13px;font-weight:600}
+.dot{width:9px;height:9px;border-radius:50%;background:#8891b8}
+.dot.on{background:var(--ok)}.dot.wait{background:#f7e463}.dot.err{background:var(--hot)}
+.timer{position:absolute;right:14px;top:14px;background:#0b1433cc;color:#fff;border-radius:99px;padding:6px 12px;font-size:13px;font-variant-numeric:tabular-nums}
+.timer:empty{display:none}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+button,select{font:600 16px "Red Hat Text",sans-serif;border-radius:12px;min-height:46px;padding:0 18px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+button svg{width:20px;height:20px}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button.end{background:var(--hot);border-color:var(--hot);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,select:focus-visible{outline:3px solid #4fc1c6;outline-offset:2px}
+label{display:block;font-size:13px;color:var(--soft);margin:12px 0 6px;font-weight:600}
+select{width:100%}
+.lessons{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.lessons button{justify-content:flex-start;font-weight:500;font-size:15px;padding:0 12px}
+.lessons button[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);color:var(--acc)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.phr{margin:10px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px}
+.phr li{background:light-dark(#eef1ff,#1b2760);border-radius:8px;padding:4px 10px;font-size:14px}
+.log{margin-top:20px}
+.lines{max-height:300px;overflow:auto;display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.ln{padding:8px 12px;border-radius:12px;max-width:85%;font-size:15px}
+.ln.t{background:light-dark(#eef1ff,#1b2760);align-self:flex-start}
+.ln.u{background:light-dark(#e3f6ee,#123d33);align-self:flex-end}
+.empty{color:var(--soft);font-size:15px}
+.err{color:var(--hot);font-size:14px;margin-top:10px;min-height:1em}
+.speak .dot.on{animation:p 1s infinite}
+@keyframes p{50%{transform:scale(1.5)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div><h1>Basic English, face to face</h1><p>Pick a lesson, press Start, and talk. Your tutor listens and answers out loud.</p></div>
+  <button id="signout" hidden>Sign out</button>
+</header>
+
+<div class="card" id="login" style="max-width:440px;margin:40px auto;text-align:center">
+  <h2>Private page</h2>
+  <p style="color:var(--soft)">Sign in with Google to start a lesson.</p>
+  <button class="pri" id="signin">Sign in with Google</button>
+  <div class="err" id="loginerr"></div>
+</div>
+<div id="app" hidden>
+
+<div class="grid">
+  <section>
+    <div class="stage" id="stage">
+      <video id="vid" autoplay playsinline></video>
+      <audio id="aud" autoplay></audio>
+      <div class="ph"><div>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
+        <b id="phT">Your tutor is ready</b><span id="phS">Use headphones for the clearest lesson.</span>
+      </div></div>
+      <div class="badge" id="badge"><span class="dot" id="dot"></span><span id="st">Not started</span></div>
+      <div class="timer" id="timer"></div>
+    </div>
+    <div class="bar">
+      <button class="pri" id="start"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"/></svg>Start lesson</button>
+      <button id="mute" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/></svg><span>Mute</span></button>
+      <button id="repeat" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Say it slower</button>
+      <button class="end" id="end" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>End</button>
+    </div>
+    <div class="err" id="err" role="alert"></div>
+  </section>
+
+  <aside class="card">
+    <h2>Lesson</h2>
+    <div class="lessons" id="lessons"></div>
+    <ul class="phr" id="phr"></ul>
+    <div class="row">
+      <div><label for="level">Level</label>
+        <select id="level"><option value="starter">Starter</option><option value="basic">Basic</option><option value="plus">Elementary</option></select></div>
+      <div><label for="persona">Tutor</label>
+        <select id="persona"><option value="sonia">Sonia</option><option value="mira">Mira</option><option value="sam">Sam</option></select></div>
+    </div>
+    <div class="log">
+      <h2>What was said</h2>
+      <div class="lines" id="lines"><p class="empty" id="empty">The conversation shows here as you talk.</p></div>
+    </div>
+  </aside>
+</div>
+</div>
+</div>
+
+<script type="module">
+import { createNuanceConversation } from "https://esm.sh/@nuancelabs/js-sdk@0.42.2";
+{
+const $ = id => document.getElementById(id);
+const LESSONS = [
+  ["greetings","Greetings",["Hello","My name is...","I am from...","Nice to meet you","How are you?"]],
+  ["numbers","Numbers and time",["one to one hundred","What time is it?","It is three o'clock","Monday","January"]],
+  ["routine","My day",["I wake up at...","I eat breakfast","I go to work","every day","usually"]],
+  ["food","At a cafe",["I would like...","Can I have...?","How much is it?","please","thank you"]],
+  ["directions","Directions",["Where is...?","turn left","turn right","go straight","next to"]],
+  ["shopping","Shopping",["Can I try it on?","too big","too small","What colour?","I will take it"]],
+  ["free","Free talk",["Talk about anything","Your tutor keeps it simple"]]
+];
+const store = { get(k,d){try{return localStorage.getItem(k)??d}catch{return d}}, set(k,v){try{localStorage.setItem(k,v)}catch{}} };
+
+/* auth: Google access token, checked again by the server */
+const ALLOWED = "azemammadli@gmail.com";
+const CLIENT_ID = "270075953810-iig309062qcrh0anb39lj6chhffe47pn.apps.googleusercontent.com";
+let tokenClient, pending = null;
+function getAuth(){ try{ const a = JSON.parse(localStorage.getItem("avatar.auth")||"null"); return a && a.exp > Date.now() + 60000 ? a : null; }catch{ return null; } }
+function showApp(on){ $("app").hidden = !on; $("login").hidden = on; $("signout").hidden = !on; }
+function initAuth(){
+  if (tokenClient || !window.google?.accounts) return;
+  tokenClient = google.accounts.oauth2.initTokenClient({
+    client_id: CLIENT_ID, scope: "openid email",
+    callback: async r => {
+      const done = pending; pending = null;
+      if (r.error) { $("loginerr").textContent = r.error; done?.reject(new Error(r.error)); return; }
+      let email = "";
+      try { email = (await (await fetch("https://www.googleapis.com/oauth2/v3/userinfo",{headers:{Authorization:"Bearer "+r.access_token}})).json()).email || ""; } catch {}
+      if (email.toLowerCase() !== ALLOWED) { $("loginerr").textContent = "This page is private."; done?.reject(new Error("This page is private.")); return; }
+      const a = { token: r.access_token, exp: Date.now() + (Number(r.expires_in)||3600)*1000 };
+      store.set("avatar.auth", JSON.stringify(a)); showApp(true); done?.resolve(a.token);
+    }
+  });
+}
+function signIn(){ initAuth(); return new Promise((resolve, reject) => {
+  if (!tokenClient) return reject(new Error("Google sign in is still loading. Try again."));
+  pending = { resolve, reject }; tokenClient.requestAccessToken({ prompt: "", hint: ALLOWED });
+}); }
+async function googleToken(){ const a = getAuth(); return a ? a.token : signIn(); }
+$("signin").onclick = () => signIn().catch(e => $("loginerr").textContent = e.message);
+$("signout").onclick = () => { store.set("avatar.auth",""); showApp(false); };
+showApp(!!getAuth());
+let lesson = store.get("lesson","greetings");
+$("level").value = store.get("level","starter");
+$("persona").value = store.get("persona","sonia");
+$("level").onchange = e => store.set("level", e.target.value);
+$("persona").onchange = e => store.set("persona", e.target.value);
+
+function drawLessons(){
+  $("lessons").innerHTML = LESSONS.map(([id,name]) => `<button data-id="${id}" aria-pressed="${id===lesson}">${name}</button>`).join("");
+  const l = LESSONS.find(x => x[0]===lesson) || LESSONS[0];
+  $("phr").innerHTML = l[2].map(p => `<li>${p.replace(/</g,"&lt;")}</li>`).join("");
+}
+$("lessons").onclick = e => { const b = e.target.closest("button"); if (!b || conv) return; lesson = b.dataset.id; store.set("lesson", lesson); drawLessons(); };
+drawLessons();
+
+const STATES = { connecting:["Connecting","wait"], queued:["Waiting for a free tutor","wait"], connected:["Live","on"], disconnected:["Lesson ended",""], failed:["Could not connect","err"] };
+function status(text, cls){ $("st").textContent = text; $("dot").className = "dot " + (cls||""); }
+
+let conv = null, cur = null, curWho = null;
+function addLine(who, text, append){
+  $("empty")?.remove();
+  if (append && cur && curWho === who) { cur.textContent += text; }
+  else { cur = document.createElement("div"); cur.className = "ln " + who; cur.textContent = text; curWho = who; $("lines").appendChild(cur); }
+  $("lines").scrollTop = $("lines").scrollHeight;
+}
+
+function setBusy(on){
+  $("start").disabled = on; $("end").disabled = !on; $("mute").disabled = !on; $("repeat").disabled = !on;
+  document.querySelectorAll("#lessons button,select").forEach(b => b.disabled = on);
+}
+
+$("start").onclick = async () => {
+  $("err").textContent = ""; setBusy(true); status("Connecting","wait");
+  $("phT").textContent = "Calling your tutor"; $("phS").textContent = "This can take up to 30 seconds.";
+  const body = JSON.stringify({ lesson, level: $("level").value, persona: $("persona").value });
+  let gt;
+  try { gt = await googleToken(); } catch (e) { $("err").textContent = e.message; status("Not started",""); setBusy(false); return; }
+  conv = createNuanceConversation({
+    token: async () => {
+      const r = await fetch("/avatar/api/token", { method:"POST", headers:{ "Content-Type":"application/json", Authorization: "Bearer " + gt }, body });
+      if (r.status === 401) { store.set("avatar.auth",""); showApp(false); }
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.detail || j.error || j.message || ("Token error " + r.status));
+      return j.token;
+    },
+    mediaDevices: { cameraEnabled: false },
+    startOn: "first-frame"
+  });
+  conv.onChange(ev => {
+    if (ev.type === "state-changed") { const s = STATES[ev.state] || [ev.state,""]; status(s[0], s[1]); }
+    if (ev.type === "avatar-preparing") $("phS").textContent = "Your tutor is getting ready.";
+    if (ev.type === "tracks-changed") { conv.avatar.videoTrack?.attach($("vid")); conv.avatar.audioTrack?.attach($("aud")); }
+    if (ev.type === "avatar-presented") $("stage").classList.add("live");
+    if (ev.type === "speaking-changed") $("badge").classList.toggle("speak", ev.isSpeaking);
+    if (ev.type === "time-remaining") { const s = Number(ev.secondsRemaining ?? ev.seconds_remaining ?? ev.seconds ?? NaN); if (!isNaN(s)) $("timer").textContent = Math.floor(s/60) + ":" + String(Math.floor(s%60)).padStart(2,"0") + " left"; }
+    if (ev.type === "session-ended") { if (ev.reason && ev.reason !== "ended") $("err").textContent = "Lesson ended: " + ev.reason + (ev.message ? ". " + ev.message : ""); finish(); }
+  });
+  conv.onInterfaceEvent(ev => {
+    const t = String(ev.type || "");
+    if (!t.includes("transcript")) return;
+    const who = t.includes("output") ? "t" : "u";
+    if (ev.delta != null) addLine(who, String(ev.delta), true);
+    else if (ev.transcript && !t.includes("output")) addLine(who, String(ev.transcript), false);
+  });
+  try { await conv.connect(); if (conv && conv.state === "disconnected") finish(); }
+  catch (e) { $("err").textContent = e?.message || String(e); status("Could not connect","err"); finish(); }
+};
+
+async function finish(){
+  const c = conv; conv = null; setBusy(false);
+  $("stage").classList.remove("live"); $("timer").textContent = "";
+  $("phT").textContent = "Lesson finished"; $("phS").textContent = "Pick a lesson and start again any time.";
+  $("mute").querySelector("span").textContent = "Mute";
+  try { await c?.disconnect(); } catch {}
+}
+$("end").onclick = () => { status("Lesson ended",""); finish(); };
+$("mute").onclick = async () => {
+  if (!conv) return;
+  if (conv.user.isMuted) { await conv.user.unmuteAudio(); $("mute").querySelector("span").textContent = "Mute"; }
+  else { await conv.user.muteAudio(); $("mute").querySelector("span").textContent = "Unmute"; }
+};
+$("repeat").onclick = async () => {
+  try { await conv?.append("instructions", "The learner did not understand. Repeat your last sentence more slowly, with simpler words."); } catch (e) { $("err").textContent = e.message; }
+};
+}
+</script>
+</body>
+</html>
