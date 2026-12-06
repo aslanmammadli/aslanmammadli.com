@@ -23,6 +23,10 @@ button{font:600 15px "Red Hat Text",sans-serif;min-height:44px;padding:0 16px;bo
 button[aria-pressed=true]{background:var(--acc);border-color:var(--acc)}
 button:focus-visible{outline:3px solid #4fc1c6;outline-offset:2px}
 .note{font-size:14px;color:var(--soft);max-width:560px}
+.stage #talk{z-index:2}
+.say{max-width:560px}.say label{display:block;font-weight:600;margin-bottom:6px}
+textarea{width:100%;font:16px "Red Hat Text",sans-serif;border-radius:12px;border:1px solid var(--line);background:#121d45;color:var(--ink);padding:10px 12px}
+button.pri{background:var(--acc);border-color:var(--acc)}button:disabled{opacity:.5}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -33,10 +37,16 @@ button:focus-visible{outline:3px solid #4fc1c6;outline-offset:2px}
   <div class="stage" id="stage">
     <video id="a" muted playsinline preload="auto" poster="clips/poster.jpg"></video>
     <video id="b" muted playsinline preload="auto"></video>
+    <video id="talk" playsinline></video>
     <div class="tag" id="tag">Listening</div>
   </div>
   <div class="bar" id="bar"></div>
   <div class="bar"><button id="auto" aria-pressed="false">Auto demo</button></div>
+  <div class="say">
+    <label for="txt">Make her say (lip sync test)</label>
+    <textarea id="txt" rows="2" maxlength="400">Hello! My name is Sonia. Today we will learn how to say nice to meet you.</textarea>
+    <div class="bar"><button id="speak" class="pri">Speak with current expression</button><span id="st" class="note"></span></div>
+  </div>
   <p class="note">Every clip starts on the same frame, so a switch should look like one continuous person. Listening loops when nothing else plays.</p>
 </div>
 <script>
@@ -63,6 +73,27 @@ $("auto").onclick = () => {
   if (on) autoT = setInterval(() => { if (cur === "listen") play(["smile","nod","think"][Math.floor(Math.random()*3)]); }, 4500);
 };
 play("listen");
+
+/* lip sync test: Google sign in comes from /avatar on this same site */
+function gtoken(){ try{ const a = JSON.parse(localStorage.getItem("avatar.auth")||"null"); return a && a.exp > Date.now() ? a.token : null; }catch{ return null; } }
+$("speak").onclick = async () => {
+  const tk = gtoken();
+  if (!tk) { $("st").innerHTML = 'Sign in first on <a href="/avatar" style="color:#4fc1c6">/avatar</a>, then come back.'; return; }
+  $("speak").disabled = true; $("st").textContent = "Rendering on the GPU. First time can take 1 to 3 minutes.";
+  const t0 = Date.now();
+  try {
+    const r = await fetch("/avatar/api/say", { method:"POST", headers:{ "Content-Type":"application/json", Authorization:"Bearer "+tk },
+      body: JSON.stringify({ text: $("txt").value, emotion: cur }) });
+    if (!r.ok) { const j = await r.json().catch(()=>({})); throw new Error(j.error || j.detail || ("Error " + r.status)); }
+    const url = URL.createObjectURL(await r.blob());
+    $("st").textContent = "Ready in " + ((Date.now()-t0)/1000).toFixed(1) + "s (" + (r.headers.get("X-Timing")||"") + ")";
+    clearInterval(autoT); $("auto").setAttribute("aria-pressed", false);
+    const v = $("talk"); v.src = url; v.muted = false; v.classList.add("on");
+    v.onended = () => { v.classList.remove("on"); URL.revokeObjectURL(url); play("listen"); };
+    await v.play();
+  } catch (e) { $("st").textContent = e.message; }
+  $("speak").disabled = false;
+};
 }
 </script>
 </body>

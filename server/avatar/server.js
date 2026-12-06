@@ -58,11 +58,23 @@ http.createServer(async (req, res) => {
   try {
     const url = req.url.split("?")[0];
     if (url === "/avatar/api/health") return send(res, 200, { ok: true });
-    if (req.method !== "POST" || url !== "/avatar/api/token") return send(res, 404, { error: "Not found" });
+    if (req.method !== "POST" || (url !== "/avatar/api/token" && url !== "/avatar/api/say")) return send(res, 404, { error: "Not found" });
     const auth = String(req.headers.authorization || "").replace(/^Bearer\s+/i, "");
     if (!auth || (await emailOf(auth)) !== ALLOWED) return send(res, 401, { error: "Please sign in again." });
     let body = "";
     for await (const c of req) { body += c; if (body.length > 4000) return send(res, 413, { error: "Too large" }); }
+    if (url === "/avatar/api/say") {
+      if (!process.env.MODAL_URL) return send(res, 503, { error: "Lip sync is not deployed yet." });
+      const r = await fetch(process.env.MODAL_URL + "/say", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-avatar-secret": process.env.AVATAR_SECRET || "" },
+        body
+      });
+      const buf = Buffer.from(await r.arrayBuffer());
+      res.writeHead(r.status, { "Content-Type": r.headers.get("content-type") || "application/octet-stream",
+        "X-Timing": r.headers.get("x-timing") || "", "Cache-Control": "no-store" });
+      return res.end(buf);
+    }
     const { lesson = "greetings", level = "starter", persona = "sonia" } = JSON.parse(body || "{}");
     const r = await fetch(API + "/session-tokens", {
       method: "POST",
