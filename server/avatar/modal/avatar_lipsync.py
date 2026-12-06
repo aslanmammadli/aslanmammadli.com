@@ -68,7 +68,7 @@ gpu_image = (
         f"cd {MT} && huggingface-cli download stabilityai/sd-vae-ft-mse --local-dir models/sd-vae --include config.json diffusion_pytorch_model.bin",
         f"cd {MT} && huggingface-cli download openai/whisper-tiny --local-dir models/whisper --include config.json pytorch_model.bin preprocessor_config.json",
         f"cd {MT} && huggingface-cli download yzd-v/DWPose --local-dir models/dwpose --include dw-ll_ucoco_384.pth",
-        f"cd {MT} && gdown --id 154JgKpzCPW82qINcVieuPH3fZ2e0P812 -O models/face-parse-bisent/79999_iter.pth",
+        f"cd {MT} && gdown 154JgKpzCPW82qINcVieuPH3fZ2e0P812 -O models/face-parse-bisent/79999_iter.pth",
         f"cd {MT} && wget -q https://download.pytorch.org/models/resnet18-5c106cde.pth -O models/face-parse-bisent/resnet18-5c106cde.pth",
     )
     .add_local_dir(str(CLIPS), "/clips", ignore=["*.jpg"])
