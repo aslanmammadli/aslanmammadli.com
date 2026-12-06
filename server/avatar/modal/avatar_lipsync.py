@@ -70,6 +70,9 @@ gpu_image = (
         f"cd {MT} && huggingface-cli download yzd-v/DWPose --local-dir models/dwpose --include dw-ll_ucoco_384.pth",
         f"cd {MT} && gdown 154JgKpzCPW82qINcVieuPH3fZ2e0P812 -O models/face-parse-bisent/79999_iter.pth",
         f"cd {MT} && wget -q https://download.pytorch.org/models/resnet18-5c106cde.pth -O models/face-parse-bisent/resnet18-5c106cde.pth",
+        # mmcv/mmpose deps pull numpy 2.x, which breaks opencv and torch 2.0: pin back
+        "pip install 'numpy==1.23.5' 'opencv-python==4.9.0.80'",
+        "python -c 'import cv2, numpy, torch, mmpose; print(numpy.__version__, cv2.__version__)'",
     )
     .add_local_dir(str(CLIPS), "/clips", ignore=["*.jpg"])
 )

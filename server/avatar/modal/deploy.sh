@@ -22,7 +22,7 @@ URL="$(tr -d " \n│" < "$LOG" | grep -oE "https://[a-z0-9-]+--avatar-lipsync-ap
 
 sed -i '/^MODAL_URL=/d' "$ENV"; echo "MODAL_URL=$URL" >> "$ENV"
 echo "Preparing the 4 faces on the GPU (about 2 to 5 minutes)..."
-modal run avatar_lipsync.py 2>&1 | tail -5
+timeout 1200 modal run avatar_lipsync.py 2>&1 | grep -v "^ *$" | tail -40
 docker restart avatar-tutor >/dev/null && sleep 3
 echo "Testing a short sentence..."
 curl -s -o /tmp/avatar-test.mp4 -w "HTTP %{http_code}, %{size_download} bytes\n" -X POST "$URL/say" \
