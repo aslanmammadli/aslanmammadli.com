@@ -14,7 +14,13 @@ import modal
 APP = "avatar-lipsync"
 HERE = Path(__file__).parent
 CLIPS = HERE.parent.parent.parent / "site" / "avatar" / "lab" / "clips"
-EMOTIONS = ["listen", "smile", "nod", "think"]
+# each avatar: its voice and its clips (all clips start and end on the same frame)
+AVATARS = {
+    "atlas": {"voice": "am_michael",
+              "clips": ["idle1", "idle2", "smile", "laugh", "nod", "think", "curious", "surprised"]},
+    "sonia": {"voice": "af_heart", "clips": ["listen", "smile", "nod", "think"]},
+}
+DEFAULT = "atlas"
 
 app = modal.App(APP)
 cache = modal.Volume.from_name("avatar-cache", create_if_missing=True)
@@ -63,6 +69,9 @@ gpu_image = (
         "pip install --no-build-isolation chumpy xtcocotools",
         "mim install mmengine 'mmcv==2.0.1' 'mmdet==3.1.0' 'mmpose==1.1.0'",
         f"git clone --depth 1 https://github.com/TMElyralab/MuseTalk {MT}",
+        # play clips forward only (they loop seamlessly); MuseTalk ping-pongs them by default
+        f"sed -i 's/ + frame_list\\[::-1\\]//; s/ + coord_list\\[::-1\\]//; s/ + input_latent_list\\[::-1\\]//' {MT}/scripts/realtime_inference.py",
+        f"! grep -n '\\[::-1\\]' {MT}/scripts/realtime_inference.py",
         f"cd {MT} && mkdir -p models/musetalkV15 models/dwpose models/face-parse-bisent models/sd-vae models/whisper",
         f"cd {MT} && huggingface-cli download TMElyralab/MuseTalk --local-dir models --include 'musetalkV15/musetalk.json' 'musetalkV15/unet.pth'",
         f"cd {MT} && huggingface-cli download stabilityai/sd-vae-ft-mse --local-dir models/sd-vae --include config.json diffusion_pytorch_model.bin",
@@ -120,34 +129,37 @@ class Lipsync:
         self.rt = rt
         self.avatars = {}
 
-    def avatar(self, emotion: str):
-        if emotion not in self.avatars:
-            path = Path(f"{MT}/results/v15/avatars/{emotion}/latents.pt")
+    def avatar(self, who: str, clip: str):
+        key = f"{who}_{clip}"
+        if key not in self.avatars:
+            path = Path(f"{MT}/results/v15/avatars/{key}/latents.pt")
             ready = path.exists()
             if not ready and path.parent.exists():
                 import shutil
                 shutil.rmtree(path.parent)  # half-made avatar from a failed run
-            self.avatars[emotion] = self.rt.Avatar(avatar_id=emotion, video_path=f"/clips/{emotion}.mp4",
-                                                   bbox_shift=0, batch_size=20, preparation=not ready)
+            self.avatars[key] = self.rt.Avatar(avatar_id=key, video_path=f"/clips/{who}/{clip}.mp4",
+                                               bbox_shift=0, batch_size=20, preparation=not ready)
             if not ready:
                 cache.commit()
-        return self.avatars[emotion]
+        return self.avatars[key]
 
     @modal.method()
-    def prepare(self):
-        for e in EMOTIONS:
-            self.avatar(e)
+    def prepare(self, who: str = DEFAULT):
+        for c in AVATARS[who]["clips"]:
+            self.avatar(who, c)
         return "ok"
 
     @modal.method()
-    def render(self, wav: bytes, emotion: str = "listen") -> bytes:
-        emotion = emotion if emotion in EMOTIONS else "listen"
-        av = self.avatar(emotion)
+    def render(self, wav: bytes, who: str = DEFAULT, clip: str = "") -> bytes:
+        who = who if who in AVATARS else DEFAULT
+        clips = AVATARS[who]["clips"]
+        clip = clip if clip in clips else clips[0]
+        av = self.avatar(who, clip)
         with tempfile.TemporaryDirectory() as d:
             src = Path(d) / "in.wav"
             src.write_bytes(wav)
             name = "out_" + next(tempfile._get_candidate_names())
-            av.inference(str(src), name, 25, False)
+            av.inference(str(src), name, 24, False)
             out = Path(av.video_out_path) / f"{name}.mp4"
             web = Path(d) / "web.mp4"
             subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(out), "-c:v", "libx264", "-preset", "veryfast",
@@ -178,9 +190,11 @@ def api():
         if not text:
             raise HTTPException(400, "text required")
         t0 = time.time()
-        wav = Voice().speak.remote(text, str(body.get("voice") or "af_heart"))
+        who = str(body.get("avatar") or DEFAULT)
+        who = who if who in AVATARS else DEFAULT
+        wav = Voice().speak.remote(text, str(body.get("voice") or AVATARS[who]["voice"]))
         t1 = time.time()
-        mp4 = Lipsync().render.remote(wav, str(body.get("emotion") or "listen"))
+        mp4 = Lipsync().render.remote(wav, who, str(body.get("emotion") or ""))
         t2 = time.time()
         return Response(mp4, media_type="video/mp4",
                         headers={"X-Timing": f"voice={t1-t0:.1f}s lipsync={t2-t1:.1f}s"})
@@ -194,4 +208,4 @@ def api():
 
 @app.local_entrypoint()
 def warm():
-    print(Lipsync().prepare.remote())
+    print(Lipsync().prepare.remote(DEFAULT))

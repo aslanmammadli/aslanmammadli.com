@@ -32,47 +32,78 @@ button.pri{background:var(--acc);border-color:var(--acc)}button:disabled{opacity
 </head>
 <body>
 <div class="wrap">
-  <h1>Avatar lab: emotion clips</h1>
-  <p>Test of pre-rendered expressions switched live. No lip sync yet.</p>
+  <h1>Avatar lab</h1>
+  <p>Seamless idle loops, emotions and lip sync.</p>
+  <div class="bar" id="who"></div>
   <div class="stage" id="stage">
-    <video id="a" muted playsinline preload="auto" poster="clips/poster.jpg"></video>
+    <video id="a" class="on" muted playsinline preload="auto"></video>
     <video id="b" muted playsinline preload="auto"></video>
     <video id="talk" playsinline></video>
-    <div class="tag" id="tag">Listening</div>
+    <div class="tag" id="tag">Idle</div>
   </div>
   <div class="bar" id="bar"></div>
-  <div class="bar"><button id="auto" aria-pressed="false">Auto demo</button></div>
+  <div class="bar"><button id="auto" aria-pressed="true">Auto emotions</button></div>
   <div class="say">
-    <label for="txt">Make her say (lip sync test)</label>
-    <textarea id="txt" rows="2" maxlength="400">Hello! My name is Sonia. Today we will learn how to say nice to meet you.</textarea>
-    <div class="bar"><button id="speak" class="pri">Speak with current expression</button><span id="st" class="note"></span></div>
+    <label for="txt">Make them say (lip sync test)</label>
+    <textarea id="txt" rows="2" maxlength="400">Hello! My name is Atlas. Today we will learn how to say nice to meet you.</textarea>
+    <div class="bar"><button id="speak" class="pri">Speak</button><span id="st" class="note"></span></div>
   </div>
-  <p class="note">Every clip starts on the same frame, so a switch should look like one continuous person. Listening loops when nothing else plays.</p>
+  <p class="note">Every clip starts and ends on the same frame, so clips chain with no visible cut. Idle loops play in random order.</p>
 </div>
 <script>
 {
-const CLIPS = [["listen","Listening"],["smile","Smile"],["nod","Nod"],["think","Thinking"]];
-const $ = id => document.getElementById(id);
-let front = $("a"), back = $("b"), cur = "listen", autoT = null;
-const src = k => "clips/" + k + ".mp4";
-$("bar").innerHTML = CLIPS.map(([k,n]) => `<button data-k="${k}" aria-pressed="${k==="listen"}">${n}</button>`).join("");
-function mark(k){ document.querySelectorAll("#bar button").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === k)); $("tag").textContent = CLIPS.find(c => c[0]===k)[1]; }
-function play(k){
-  cur = k; mark(k);
-  back.src = src(k); back.currentTime = 0;
-  back.oncanplay = () => { back.oncanplay = null; back.play().catch(()=>{}); back.classList.add("on"); front.classList.remove("on"); [front, back] = [back, front]; };
-  back.load();
-}
-// when an emotion ends, return to listening (listening itself loops)
-for (const v of [$("a"), $("b")]) v.onended = () => { if (v === front) play("listen"); };
-$("bar").onclick = e => { const b = e.target.closest("button"); if (b) play(b.dataset.k); };
-$("auto").onclick = () => {
-  const on = $("auto").getAttribute("aria-pressed") !== "true";
-  $("auto").setAttribute("aria-pressed", on);
-  clearInterval(autoT);
-  if (on) autoT = setInterval(() => { if (cur === "listen") play(["smile","nod","think"][Math.floor(Math.random()*3)]); }, 4500);
+const AV = {
+  atlas: { name:"Atlas", idle:["idle1","idle2"], emo:[["smile","Smile"],["laugh","Laugh"],["nod","Nod"],["think","Think"],["curious","Curious"],["surprised","Surprised"]] },
+  sonia: { name:"Sonia", idle:["listen"], emo:[["smile","Smile"],["nod","Nod"],["think","Think"]] },
 };
-play("listen");
+const $ = id => document.getElementById(id);
+const rnd = a => a[Math.floor(Math.random()*a.length)];
+let who = "atlas", front = $("a"), back = $("b"), cur = "", queued = null, lastIdle = "", talking = false;
+const src = k => `clips/${who}/${k}.mp4`;
+const label = k => (AV[who].emo.find(e => e[0]===k)||[,"Idle"])[1];
+const isIdle = k => AV[who].idle.includes(k);
+
+function nextClip(){
+  if (queued) { const q = queued; queued = null; return q; }
+  if ($("auto").getAttribute("aria-pressed") === "true" && isIdle(cur) && Math.random() < 0.35)
+    return rnd(AV[who].emo)[0];
+  const pool = AV[who].idle.length > 1 ? AV[who].idle.filter(k => k !== lastIdle) : AV[who].idle;
+  return rnd(pool);
+}
+function mark(k){
+  document.querySelectorAll("#bar button").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === k));
+  $("tag").textContent = label(k);
+}
+// load k into the hidden video; when it is playing, swap instantly (frames match, so no fade needed)
+function swapTo(k, fade){
+  cur = k; if (isIdle(k)) lastIdle = k; mark(k);
+  const v = back;
+  v.src = src(k); v.currentTime = 0;
+  v.onplaying = () => {
+    v.onplaying = null;
+    v.style.transition = fade ? "opacity .4s ease" : "none";
+    front.style.transition = fade ? "opacity .4s ease" : "none";
+    v.classList.add("on"); front.classList.remove("on");
+    const old = front; front = v; back = old;
+    setTimeout(() => { old.pause(); }, fade ? 450 : 50);
+  };
+  v.play().catch(()=>{});
+}
+for (const v of [$("a"), $("b")]) v.onended = () => { if (v === front) swapTo(nextClip(), false); };
+
+function buildWho(){
+  $("who").innerHTML = Object.entries(AV).map(([k,a]) => `<button data-w="${k}" aria-pressed="${k===who}">${a.name}</button>`).join("");
+  $("bar").innerHTML = AV[who].emo.map(([k,n]) => `<button data-k="${k}" aria-pressed="false">${n}</button>`).join("");
+  front.poster = `clips/${who}/poster.jpg`;
+}
+$("who").onclick = e => { const b = e.target.closest("button"); if (!b || b.dataset.w === who) return;
+  who = b.dataset.w; buildWho(); queued = null; swapTo(AV[who].idle[0], true); };
+// emotion click: if the current clip ends soon, chain seamlessly; otherwise short crossfade now
+$("bar").onclick = e => { const b = e.target.closest("button"); if (!b) return;
+  const left = front.duration - front.currentTime;
+  if (left < 1.2) queued = b.dataset.k; else swapTo(b.dataset.k, true); };
+$("auto").onclick = () => $("auto").setAttribute("aria-pressed", $("auto").getAttribute("aria-pressed") !== "true");
+buildWho(); swapTo(AV[who].idle[0], false);
 
 /* lip sync test: Google sign in comes from /avatar on this same site */
 function gtoken(){ try{ const a = JSON.parse(localStorage.getItem("avatar.auth")||"null"); return a && a.exp > Date.now() ? a.token : null; }catch{ return null; } }
@@ -82,14 +113,15 @@ $("speak").onclick = async () => {
   $("speak").disabled = true; $("st").textContent = "Rendering on the GPU. First time can take 1 to 3 minutes.";
   const t0 = Date.now();
   try {
+    const emotion = isIdle(cur) ? AV[who].idle[0] : cur;
     const r = await fetch("/avatar/api/say", { method:"POST", headers:{ "Content-Type":"application/json", Authorization:"Bearer "+tk },
-      body: JSON.stringify({ text: $("txt").value, emotion: cur }) });
+      body: JSON.stringify({ text: $("txt").value, avatar: who, emotion }) });
     if (!r.ok) { const j = await r.json().catch(()=>({})); throw new Error(j.error || j.detail || ("Error " + r.status)); }
     const url = URL.createObjectURL(await r.blob());
     $("st").textContent = "Ready in " + ((Date.now()-t0)/1000).toFixed(1) + "s (" + (r.headers.get("X-Timing")||"") + ")";
-    clearInterval(autoT); $("auto").setAttribute("aria-pressed", false);
-    const v = $("talk"); v.src = url; v.muted = false; v.classList.add("on");
-    v.onended = () => { v.classList.remove("on"); URL.revokeObjectURL(url); play("listen"); };
+    const v = $("talk"); v.src = url; v.muted = false;
+    v.onplaying = () => { v.onplaying = null; v.classList.add("on"); };
+    v.onended = () => { v.classList.remove("on"); URL.revokeObjectURL(url); };
     await v.play();
   } catch (e) { $("st").textContent = e.message; }
   $("speak").disabled = false;
