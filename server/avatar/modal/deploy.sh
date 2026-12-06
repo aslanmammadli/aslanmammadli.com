@@ -21,7 +21,7 @@ URL="$(tr -d " \n│" < "$LOG" | grep -oE "https://[a-z0-9-]+--avatar-lipsync-ap
 [ -n "$URL" ] || { echo "Deploy failed. Send Claude the end of $LOG"; tail -40 "$LOG"; exit 1; }
 
 sed -i '/^MODAL_URL=/d' "$ENV"; echo "MODAL_URL=$URL" >> "$ENV"
-echo "Preparing the 4 faces on the GPU (about 2 to 5 minutes)..."
+echo "Preparing the faces on the GPU (about 5 to 15 minutes)..."
 timeout 1200 modal run avatar_lipsync.py 2>&1 | grep -v "^ *$" | tail -40
 bash "$(dirname "$0")/../setup-docker.sh" >/dev/null && sleep 3
 echo "Testing a short sentence..."

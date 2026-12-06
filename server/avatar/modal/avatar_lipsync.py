@@ -87,7 +87,7 @@ gpu_image = (
 )
 
 
-@app.cls(image=gpu_image, gpu="A10G", volumes={f"{MT}/results": cache}, timeout=600,
+@app.cls(image=gpu_image, gpu="A10G", volumes={f"{MT}/results": cache}, timeout=1800,
          scaledown_window=120, secrets=[secret])
 class Lipsync:
     @modal.enter()
