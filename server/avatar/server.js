@@ -80,4 +80,4 @@ http.createServer(async (req, res) => {
     console.error(e);
     send(res, 500, { error: String(e.message || e) });
   }
-}).listen(PORT, "127.0.0.1", () => console.log("avatar token server on 127.0.0.1:" + PORT));
+}).listen(PORT, process.env.HOST || "127.0.0.1", () => console.log("avatar token server on port " + PORT));
