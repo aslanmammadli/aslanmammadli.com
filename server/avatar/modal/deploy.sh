@@ -16,8 +16,8 @@ export AVATAR_SECRET="$(grep '^AVATAR_SECRET=' "$ENV" | cut -d= -f2-)"
 cd "$DIR"
 LOG=/tmp/avatar-modal-deploy.log
 echo "Building on Modal (first time takes 10 to 20 minutes)..."
-modal deploy avatar_lipsync.py 2>&1 | tee "$LOG"
-URL="$(grep -oE 'https://[a-z0-9-]+--avatar-lipsync-api[a-z0-9-]*\.modal\.run' "$LOG" | head -1)"
+COLUMNS=300 modal deploy avatar_lipsync.py 2>&1 | tee "$LOG"
+URL="$(tr -d " \n│" < "$LOG" | grep -oE "https://[a-z0-9-]+--avatar-lipsync-api[a-z0-9.-]*\.modal\.run" | head -1)"
 [ -n "$URL" ] || { echo "Deploy failed. Send Claude the end of $LOG"; tail -40 "$LOG"; exit 1; }
 
 sed -i '/^MODAL_URL=/d' "$ENV"; echo "MODAL_URL=$URL" >> "$ENV"
