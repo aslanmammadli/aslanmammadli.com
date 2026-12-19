@@ -6,17 +6,23 @@
 <meta name="theme-color" content="#000000">
 <title>Strike | Real Life Shooting Game</title>
 <meta name="description" content="Real life shooting game. Your camera becomes the battlefield.">
+<link rel="preload" href="assets/gun.webp" as="image">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;background:#000;overflow:hidden;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}
-#stage{position:fixed;inset:0}
+#stage{position:fixed;inset:0;overflow:hidden}
+#camWrap{position:absolute;inset:0;transition:transform .22s ease-out}
+#camWrap.ads{transform:scale(1.7)}
 video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 video.mirror{transform:scaleX(-1)}
 canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#flash{position:absolute;inset:0;background:radial-gradient(circle at 62% 60%,rgba(255,220,150,.35),transparent 55%);opacity:0;pointer-events:none}
-#vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.45))}
+#flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,rgba(255,215,140,.35),transparent 60%);opacity:0;pointer-events:none}
+#vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 50%,rgba(0,0,0,.5));transition:background .2s}
+#vig.ads{background:radial-gradient(ellipse at center,transparent 30%,rgba(0,0,0,.75))}
+#dmg{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 120px rgba(255,0,0,.6);opacity:0}
 /* crosshair */
-#cross{position:absolute;left:50%;top:50%;width:44px;height:44px;transform:translate(-50%,-50%);pointer-events:none;transition:width .12s,height .12s}
+#cross{position:absolute;left:50%;top:50%;width:44px;height:44px;transform:translate(-50%,-50%);pointer-events:none;transition:opacity .15s}
+#cross.hide{opacity:0}
 #cross i{position:absolute;background:#fff;box-shadow:0 0 2px #000}
 #cross i:nth-child(1){left:50%;top:0;width:2px;height:12px;margin-left:-1px}
 #cross i:nth-child(2){left:50%;bottom:0;width:2px;height:12px;margin-left:-1px}
@@ -24,47 +30,51 @@ canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #cross i:nth-child(4){top:50%;right:0;height:2px;width:12px;margin-top:-1px}
 #cross b{position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:#ff3b3b}
 #cross.on i{background:#ff3b3b}
-#hitm{position:absolute;left:50%;top:50%;width:34px;height:34px;transform:translate(-50%,-50%) rotate(45deg);opacity:0;pointer-events:none}
+#hitm{position:absolute;left:50%;top:50%;width:34px;height:34px;transform:translate(-50%,-50%) rotate(45deg);opacity:0;pointer-events:none;z-index:4}
 #hitm i{position:absolute;background:#fff;box-shadow:0 0 3px #f00}
 #hitm i:nth-child(1){left:50%;top:0;width:3px;height:10px;margin-left:-1.5px}
 #hitm i:nth-child(2){left:50%;bottom:0;width:3px;height:10px;margin-left:-1.5px}
 #hitm i:nth-child(3){top:50%;left:0;height:3px;width:10px;margin-top:-1.5px}
 #hitm i:nth-child(4){top:50%;right:0;height:3px;width:10px;margin-top:-1.5px}
+#hitm.red i{background:#ff2d2d}
 /* gun */
-#gun{position:absolute;right:16%;bottom:-6%;width:min(46vw,62vh);pointer-events:none;transform-origin:70% 100%;filter:drop-shadow(0 10px 18px rgba(0,0,0,.6))}
-#gun svg{width:100%;display:block}
-#slide{transition:transform .05s}
-#muzzle{position:absolute;left:28%;top:-14%;width:42%;opacity:0;pointer-events:none;mix-blend-mode:screen}
+#gunBox{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none;will-change:transform}
+#gunInner{position:relative;transform-origin:40% 30%;will-change:transform}
+#gun{display:block;height:100vh;width:auto;filter:drop-shadow(0 16px 24px rgba(0,0,0,.55)) brightness(.95)}
+#muzzle{position:absolute;width:38%;aspect-ratio:1;left:39.4%;top:0;transform:translate(-50%,-58%);opacity:0;pointer-events:none;mix-blend-mode:screen}
+#smoke{position:absolute;left:39.4%;top:0;width:20%;aspect-ratio:1;transform:translate(-50%,-80%);border-radius:50%;background:radial-gradient(rgba(220,220,220,.35),transparent 70%);opacity:0;pointer-events:none;filter:blur(6px)}
 /* hud */
 .hud{position:fixed;z-index:5;pointer-events:none;text-shadow:0 1px 3px rgba(0,0,0,.7)}
-#top{top:max(12px,env(safe-area-inset-top));left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;padding:0 18px}
+#top{top:max(12px,env(safe-area-inset-top));left:0;right:0;display:flex;justify-content:flex-start;gap:8px;padding:0 18px}
 .pill{background:rgba(0,0,0,.35);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.15);border-radius:10px;padding:6px 12px;font-weight:700;font-size:14px;letter-spacing:.06em}
 #score{color:#ffd23f}
-#ammoBox{right:22px;bottom:max(20px,env(safe-area-inset-bottom));text-align:right}
+#ammoBox{right:22px;bottom:max(16px,env(safe-area-inset-bottom));text-align:right}
 #ammo{font-size:40px;font-weight:800;line-height:1}
 #ammo small{font-size:18px;opacity:.6;font-weight:600}
 #gunName{font-size:11px;letter-spacing:.2em;opacity:.7;margin-top:4px}
-#hp{left:22px;bottom:max(20px,env(safe-area-inset-bottom));width:200px}
-#hp .lbl{font-size:11px;letter-spacing:.2em;opacity:.7;margin-bottom:6px}
-#hp .bar{height:8px;background:rgba(255,255,255,.18);border-radius:4px;overflow:hidden}
-#hp .fill{height:100%;width:100%;background:#5cff8a;transition:width .2s}
-#kill{position:fixed;left:50%;top:30%;transform:translateX(-50%);font-weight:800;font-size:26px;letter-spacing:.1em;color:#ff3b3b;opacity:0;pointer-events:none;text-shadow:0 2px 8px rgba(0,0,0,.7);z-index:6}
-#status{position:fixed;left:50%;top:max(54px,calc(env(safe-area-inset-top) + 44px));transform:translateX(-50%);font-size:12px;opacity:.75;z-index:5;pointer-events:none;white-space:nowrap}
+#kill{position:fixed;left:50%;top:28%;transform:translateX(-50%);font-weight:800;font-size:26px;letter-spacing:.1em;color:#ff3b3b;opacity:0;pointer-events:none;text-shadow:0 2px 8px rgba(0,0,0,.7);z-index:6;white-space:nowrap}
+#status{position:fixed;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%);font-size:12px;opacity:.8;z-index:5;pointer-events:none;white-space:nowrap;background:rgba(0,0,0,.3);padding:5px 10px;border-radius:999px}
 /* buttons */
 .btn{position:fixed;z-index:7;pointer-events:auto;border-radius:50%;border:1.5px solid rgba(255,255,255,.35);background:rgba(0,0,0,.3);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:grid;place-items:center;color:#fff;cursor:pointer}
 .btn svg{stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#fire{width:84px;height:84px;right:24px;bottom:calc(max(20px,env(safe-area-inset-bottom)) + 70px);border-color:rgba(255,80,80,.7);background:rgba(255,40,40,.18)}
+.btn.on{background:rgba(255,255,255,.85);color:#000}
+#fire{width:84px;height:84px;right:24px;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 70px);border-color:rgba(255,80,80,.7);background:rgba(255,40,40,.18)}
 #fire svg{width:36px;height:36px}
 #fire.down{background:rgba(255,40,40,.45)}
-#reload{width:54px;height:54px;right:118px;bottom:calc(max(20px,env(safe-area-inset-bottom)) + 84px)}
+#fireL{width:72px;height:72px;left:24px;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 90px);border-color:rgba(255,80,80,.6);background:rgba(255,40,40,.14)}
+#fireL svg{width:30px;height:30px}
+#aim{width:64px;height:64px;left:28px;bottom:max(18px,env(safe-area-inset-bottom))}
+#aim svg{width:28px;height:28px}
+#reload{width:54px;height:54px;right:118px;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 84px)}
 #reload svg,#flip svg,#snd svg{width:22px;height:22px}
-#flip{width:44px;height:44px;right:18px;top:calc(max(12px,env(safe-area-inset-top)) + 44px)}
-#snd{width:44px;height:44px;right:70px;top:calc(max(12px,env(safe-area-inset-top)) + 44px)}
+#flip{width:44px;height:44px;right:18px;top:max(12px,env(safe-area-inset-top))}
+#snd{width:44px;height:44px;right:70px;top:max(12px,env(safe-area-inset-top))}
 /* start */
-#start{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(circle at 50% 35%,#2a1414,#070505 70%);text-align:center;padding:24px}
-#start h1{font-size:46px;font-weight:900;letter-spacing:.1em}
+#start{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:radial-gradient(circle at 50% 35%,#2a1414,#070505 70%);text-align:center;padding:24px}
+#start img{height:28vh;filter:drop-shadow(0 10px 30px rgba(255,60,60,.25))}
+#start h1{font-size:44px;font-weight:900;letter-spacing:.1em}
 #start .tag{display:inline-block;background:#ffd23f;color:#000;font-weight:900;padding:6px 14px;border-radius:6px;letter-spacing:.04em;font-size:15px}
-#start p{opacity:.7;max-width:320px;line-height:1.5;font-size:14px}
+#start p{opacity:.7;max-width:330px;line-height:1.5;font-size:14px}
 #go{border:0;border-radius:999px;padding:16px 36px;font-size:16px;font-weight:700;background:#fff;color:#000;cursor:pointer;display:flex;gap:10px;align-items:center}
 #go svg{width:20px;height:20px;stroke:#000;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #err{color:#ff9a9a;font-size:14px;max-width:320px}
@@ -73,75 +83,45 @@ canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 </head>
 <body>
 <div id="stage">
-  <video id="cam" playsinline autoplay muted></video>
-  <canvas id="fx"></canvas>
+  <div id="camWrap"><video id="cam" playsinline autoplay muted></video><canvas id="fx"></canvas></div>
   <div id="vig"></div>
   <div id="flash"></div>
+  <div id="dmg"></div>
   <div id="cross"><i></i><i></i><i></i><i></i><b></b></div>
   <div id="hitm"><i></i><i></i><i></i><i></i></div>
-  <div id="gun">
+  <div id="gunBox"><div id="gunInner">
+    <img id="gun" src="assets/gun.webp" alt="">
+    <div id="smoke"></div>
     <svg id="muzzle" viewBox="0 0 100 100">
       <defs><radialGradient id="mf"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="#ffe9a8"/><stop offset=".55" stop-color="#ff9a2e" stop-opacity=".8"/><stop offset="1" stop-color="#ff5a00" stop-opacity="0"/></radialGradient></defs>
       <path d="M50 2 58 38 92 22 64 48 98 56 62 60 78 92 50 66 22 92 38 60 2 56 36 48 8 22 42 38Z" fill="url(#mf)"/>
-      <circle cx="50" cy="52" r="20" fill="url(#mf)"/>
+      <circle cx="50" cy="52" r="22" fill="url(#mf)"/>
     </svg>
-    <svg viewBox="0 0 400 420">
-      <defs>
-        <linearGradient id="metal" x1="0" x2="1"><stop offset="0" stop-color="#2b2e33"/><stop offset=".45" stop-color="#5a5f68"/><stop offset=".6" stop-color="#3d4148"/><stop offset="1" stop-color="#1c1e22"/></linearGradient>
-        <linearGradient id="metalTop" y1="0" y2="1"><stop offset="0" stop-color="#6e737c"/><stop offset="1" stop-color="#2a2d32"/></linearGradient>
-        <linearGradient id="grip" x1="0" x2="1"><stop offset="0" stop-color="#1a1b1d"/><stop offset=".5" stop-color="#34363a"/><stop offset="1" stop-color="#141516"/></linearGradient>
-        <linearGradient id="skin" x1="0" x2="1"><stop offset="0" stop-color="#8a5a3c"/><stop offset=".5" stop-color="#b47b55"/><stop offset="1" stop-color="#7a4d32"/></linearGradient>
-        <linearGradient id="sleeve" y1="0" y2="1"><stop offset="0" stop-color="#3b4a3a"/><stop offset="1" stop-color="#1f281f"/></linearGradient>
-      </defs>
-      <!-- forearm and sleeve -->
-      <path d="M150 300 C150 360 140 400 130 430 L300 430 C290 400 280 360 270 300Z" fill="url(#sleeve)"/>
-      <!-- hand -->
-      <path d="M140 250 C130 300 145 330 170 340 L260 340 C290 330 300 290 285 250 C270 230 160 228 140 250Z" fill="url(#skin)"/>
-      <!-- grip -->
-      <path d="M168 190 L252 190 L262 300 L158 300Z" fill="url(#grip)"/>
-      <g stroke="#0e0f10" stroke-width="2" opacity=".6"><path d="M175 215h70M173 235h74M171 255h78M169 275h82"/></g>
-      <!-- frame -->
-      <path d="M150 160 L270 160 L274 200 L146 200Z" fill="url(#metal)"/>
-      <!-- slide (recoils) -->
-      <g id="slide">
-        <path d="M156 60 L264 60 L276 168 L144 168Z" fill="url(#metal)"/>
-        <path d="M162 60 L258 60 L262 84 L158 84Z" fill="url(#metalTop)"/>
-        <g stroke="#15171a" stroke-width="3"><path d="M160 120 L156 160M172 120 L169 160M248 120 L251 160M260 120 L264 160"/></g>
-        <!-- rear sight -->
-        <path d="M178 46 L196 46 L198 62 L176 62Z M224 46 L242 46 L244 62 L222 62Z" fill="#1a1c1f"/>
-        <circle cx="187" cy="54" r="2.5" fill="#7dff9c"/><circle cx="233" cy="54" r="2.5" fill="#7dff9c"/>
-        <!-- front sight -->
-        <path d="M204 30 L216 30 L217 50 L203 50Z" fill="#1a1c1f"/><circle cx="210" cy="38" r="2.6" fill="#7dff9c"/>
-        <!-- barrel hole -->
-        <ellipse cx="210" cy="64" rx="14" ry="5" fill="#050505"/>
-      </g>
-      <!-- thumbs -->
-      <path d="M170 200 C160 180 175 165 200 170 L215 182 C205 195 190 205 170 200Z" fill="url(#skin)"/>
-      <path d="M250 200 C262 182 250 168 226 172 L212 184 C222 196 236 206 250 200Z" fill="url(#skin)" opacity=".95"/>
-    </svg>
-  </div>
+  </div></div>
 </div>
 
 <div class="hud" id="top">
   <div class="pill" id="score">SCORE 0</div>
   <div class="pill" id="kills">KILLS 0</div>
 </div>
-<div id="status">Loading target scanner...</div>
-<div class="hud" id="hp"><div class="lbl">TARGET HEALTH</div><div class="bar"><div class="fill" id="hpFill"></div></div></div>
-<div class="hud" id="ammoBox"><div id="ammo">12<small> / 48</small></div><div id="gunName">P9 SIDEARM</div></div>
+<div id="status">Loading target scanner</div>
+<div class="hud" id="ammoBox"><div id="ammo">15<small> / 60</small></div><div id="gunName">SIDEARM 9MM</div></div>
 <div id="kill">ELIMINATED</div>
 
 <button class="btn" id="fire" aria-label="Fire"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg></button>
+<button class="btn" id="fireL" aria-label="Fire"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg></button>
+<button class="btn" id="aim" aria-label="Aim down sights"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v5M12 16v5M3 12h5M16 12h5"/><circle cx="12" cy="12" r="1.2"/></svg></button>
 <button class="btn" id="reload" aria-label="Reload"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
 <button class="btn" id="flip" aria-label="Switch camera"><svg viewBox="0 0 24 24"><path d="M3 7h3l2-3h8l2 3h3v12H3z"/><path d="M9 13a3 3 0 0 1 5.2-2"/><path d="M15 13a3 3 0 0 1-5.2 2"/></svg></button>
 <button class="btn" id="snd" aria-label="Sound"><svg viewBox="0 0 24 24"><path id="sndPath" d="M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>
 
 <div id="start">
+  <img src="assets/gun.webp" alt="">
   <span class="tag">REAL LIFE SHOOTING GAME</span>
   <h1>STRIKE</h1>
-  <p>Your camera becomes the battlefield. Aim the crosshair at a friend and fire. Detected players get marked, every hit counts.</p>
+  <p>Your camera becomes the battlefield. Aim at a friend, tap the sight button to aim down sights, fire. Every player gets a health bar.</p>
   <button id="go"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg>Start game</button>
-  <div id="rotate">Best played in landscape</div>
+  <div id="rotate">Best played in landscape. Sound on.</div>
   <div id="err"></div>
 </div>
 
@@ -151,49 +131,128 @@ canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 (() => {
   const $ = id => document.getElementById(id);
   const video = $('cam'), cv = $('fx'), ctx = cv.getContext('2d');
-  const gun = $('gun'), slide = $('slide'), muzzle = $('muzzle'), stage = $('stage');
+  const gunBox = $('gunBox'), gunInner = $('gunInner'), gunImg = $('gun');
+  const MAG = 15;
+  // front sight position inside gun image (fractions of its width / height)
+  const FS_X = 0.394, FS_Y = 0.012, GUN_RATIO = 508/1100;
   let W, H, DPR = Math.min(devicePixelRatio || 1, 2);
   let facing = 'environment', stream = null, audio = null, soundOn = true;
-  let ammo = 12, reserve = 48, reloading = false, score = 0, kills = 0, hp = 100;
-  let model = null, people = [], detecting = false;
+  let ammo = MAG, reserve = 60, reloading = false, score = 0, kills = 0, ads = false;
+  let model = null, detecting = false;
+  let tracks = [], nextId = 1;            // tracked people with health
   const holes = [], sparks = [], floats = [];
+  const sfx = {};
 
   function resize(){ W = innerWidth; H = innerHeight; cv.width = W*DPR; cv.height = H*DPR; ctx.setTransform(DPR,0,0,DPR,0,0); }
   addEventListener('resize', resize); resize();
 
+  // ---------- Gun pose ----------
+  // gun image natural size scales with 100vh height; pose = translate + scale
+  function pose(isAds){
+    const gh = H, gw = gh*GUN_RATIO;
+    if (isAds){
+      const s = 1.5;
+      return {x: W/2 - FS_X*gw*s, y: H/2 - FS_Y*gh*s - 6, s};
+    }
+    const s = Math.min(.95, .78 * Math.max(1, W/H*.75));
+    return {x: W*.6 - FS_X*gw*s, y: H*.36, s};
+  }
+  let cur = null, target = null;
+  let sway = {x:0,y:0}, swayT = {x:0,y:0}, kick = 0, drop = 0;
+  function gunLoop(){
+    target = pose(ads);
+    if (!cur) cur = {...target};
+    const k = .18;
+    cur.x += (target.x-cur.x)*k; cur.y += (target.y-cur.y)*k; cur.s += (target.s-cur.s)*k;
+    sway.x += (swayT.x - sway.x)*.08; sway.y += (swayT.y - sway.y)*.08;
+    const t = performance.now()/1000;
+    const breathe = ads ? 0 : Math.sin(t*1.4)*3;
+    const amp = ads ? .35 : 1;
+    gunBox.style.transform = `translate(${cur.x + sway.x*amp}px,${cur.y + sway.y*amp + breathe + drop}px) scale(${cur.s})`;
+    gunInner.style.transform = `translateY(${kick*28}px) rotate(${-kick*5 + sway.x*.04}deg)`;
+    kick *= .82;
+    requestAnimationFrame(gunLoop);
+  }
+
+  // ---------- Gyro aiming ----------
+  let base = null;
+  function onOrient(e){
+    if (e.beta == null) return;
+    const landscape = Math.abs(window.orientation||0) === 90 || W > H;
+    let yaw = e.alpha || 0, pitch = landscape ? (e.gamma||0) : (e.beta||0);
+    if (!base) base = {yaw, pitch};
+    let dy = yaw - base.yaw; if (dy > 180) dy -= 360; if (dy < -180) dy += 360;
+    const dp = pitch - base.pitch;
+    // gun lags behind movement, base slowly follows so it re-centers
+    swayT.x = Math.max(-60, Math.min(60, dy*4));
+    swayT.y = Math.max(-50, Math.min(50, -dp*3));
+    base.yaw += dy*.04; base.pitch += dp*.04;
+  }
+  async function enableGyro(){
+    try {
+      if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function'){
+        const r = await DeviceOrientationEvent.requestPermission(); if (r !== 'granted') return;
+      }
+      addEventListener('deviceorientation', onOrient);
+    } catch(_){}
+  }
+  // desktop: mouse sway
+  addEventListener('mousemove', e => { if (matchMedia('(pointer:fine)').matches){ swayT.x = (e.clientX/W-.5)*-40; swayT.y = (e.clientY/H-.5)*-30; } });
+
+  // ---------- Camera ----------
   async function startCam(){
     if (stream) stream.getTracks().forEach(t => t.stop());
     stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},width:{ideal:1920},height:{ideal:1080}},audio:false});
     video.srcObject = stream; video.classList.toggle('mirror', facing === 'user'); await video.play();
   }
 
+  // ---------- Sounds ----------
+  async function loadSounds(){
+    const names = ['shot','reload','casing','dry','hit'];
+    await Promise.all(names.map(async n => {
+      try { const r = await fetch(`assets/${n}.mp3`); sfx[n] = await audio.decodeAudioData(await r.arrayBuffer()); } catch(_){}
+    }));
+  }
+  function play(name, vol=1, rate=1, delay=0){
+    if (!soundOn || !audio || !sfx[name]) return;
+    if (audio.state === 'suspended') audio.resume();
+    const s = audio.createBufferSource(); s.buffer = sfx[name]; s.playbackRate.value = rate;
+    const g = audio.createGain(); g.gain.value = vol;
+    s.connect(g).connect(audio.destination); s.start(audio.currentTime + delay);
+  }
+
   $('go').onclick = async () => {
     try {
       audio = new (window.AudioContext || window.webkitAudioContext)();
+      enableGyro();
       await startCam();
       $('start').style.display = 'none';
-      loop(); loadModel(); sway();
+      try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(()=>{}); } catch(_){}
+      loadSounds(); loop(); gunLoop(); loadModel();
     } catch(e){ $('err').textContent = 'Camera access is needed. Allow it in your browser settings and try again.'; }
   };
 
+  // ---------- Detection and tracking ----------
   async function loadModel(){
-    try { model = await cocoSsd.load({base:'lite_mobilenet_v2'}); $('status').textContent = 'Scanner ready. Find a target.'; detectLoop(); }
+    try { model = await cocoSsd.load({base:'lite_mobilenet_v2'}); setStatus(); detectLoop(); }
     catch(e){ $('status').textContent = 'Free fire mode'; }
   }
+  function setStatus(){
+    const n = tracks.length;
+    $('status').textContent = !model ? 'Loading target scanner' : n ? `${n} target${n>1?'s':''} in sight` : 'Scanning for targets';
+  }
   async function detectLoop(){
-    if (!model) return;
     if (video.readyState >= 2 && !detecting){
       detecting = true;
       try {
         const preds = await model.detect(video, 6, .45);
-        people = preds.filter(p => p.class === 'person').map(p => toScreen(p.bbox));
-        $('status').textContent = people.length ? `${people.length} target${people.length>1?'s':''} detected` : 'Scanning for targets...';
+        updateTracks(preds.filter(p => p.class === 'person').map(p => toScreen(p.bbox)));
+        setStatus();
       } catch(_){}
       detecting = false;
     }
-    setTimeout(detectLoop, 120);
+    setTimeout(detectLoop, 110);
   }
-  // map video bbox to screen (object-fit: cover)
   function toScreen([x,y,w,h]){
     const vw = video.videoWidth, vh = video.videoHeight, s = Math.max(W/vw, H/vh);
     const ox = (W - vw*s)/2, oy = (H - vh*s)/2;
@@ -201,112 +260,123 @@ canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
     if (facing === 'user') sx = W - sx - sw;
     return {x:sx, y:y*s + oy, w:sw, h:h*s};
   }
+  function updateTracks(boxes){
+    const now = performance.now(), used = new Set();
+    for (const b of boxes){
+      const cx = b.x+b.w/2, cy = b.y+b.h/2;
+      let best = null, bd = 1e9;
+      for (const t of tracks){ if (used.has(t)) continue; const d = Math.hypot(t.x+t.w/2-cx, t.y+t.h/2-cy); if (d < bd && d < Math.max(b.w, 160)){ bd = d; best = t; } }
+      if (best){ Object.assign(best, {tx:b.x,ty:b.y,tw:b.w,th:b.h,seen:now}); used.add(best); }
+      else { const t = {id:nextId++, x:b.x,y:b.y,w:b.w,h:b.h, tx:b.x,ty:b.y,tw:b.w,th:b.h, hp:100, seen:now, hitT:0, dead:0}; tracks.push(t); used.add(t); }
+    }
+    tracks = tracks.filter(t => now - t.seen < 900);
+  }
+  // screen point under crosshair, accounting for ADS zoom (zoom is centered so center stays center)
   function targetAtCenter(){
-    const cx = W/2, cy = H/2;
-    return people.find(p => cx > p.x && cx < p.x+p.w && cy > p.y && cy < p.y+p.h);
+    const z = ads ? 1.7 : 1, cx = W/2, cy = H/2;
+    return tracks.find(t => !t.dead && cx > t.x && cx < t.x+t.w && cy > t.y && cy < t.y+t.h) || null;
   }
-
-  // ---------- Sound ----------
-  let noise = null;
-  function nbuf(){ const b = audio.createBuffer(1, audio.sampleRate*1.2, audio.sampleRate), d = b.getChannelData(0); for (let i=0;i<d.length;i++) d[i] = Math.random()*2-1; return b; }
-  function shotSound(){
-    if (!soundOn || !audio) return; if (audio.state==='suspended') audio.resume(); if (!noise) noise = nbuf();
-    const t = audio.currentTime;
-    const n = audio.createBufferSource(); n.buffer = noise;
-    const f = audio.createBiquadFilter(); f.type='lowpass'; f.frequency.setValueAtTime(6000,t); f.frequency.exponentialRampToValueAtTime(300,t+.25);
-    const g = audio.createGain(); g.gain.setValueAtTime(1.6,t); g.gain.exponentialRampToValueAtTime(.001,t+.4);
-    n.connect(f).connect(g).connect(audio.destination); n.start(t,0,.45);
-    const o = audio.createOscillator(); o.type='sine'; o.frequency.setValueAtTime(140,t); o.frequency.exponentialRampToValueAtTime(40,t+.15);
-    const og = audio.createGain(); og.gain.setValueAtTime(1.2,t); og.gain.exponentialRampToValueAtTime(.001,t+.2);
-    o.connect(og).connect(audio.destination); o.start(t); o.stop(t+.22);
-  }
-  function click(freq=1800, dur=.03, vol=.4, at=0){
-    if (!soundOn || !audio) return; const t = audio.currentTime + at;
-    const o = audio.createOscillator(); o.type='square'; o.frequency.value = freq;
-    const g = audio.createGain(); g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.001,t+dur);
-    o.connect(g).connect(audio.destination); o.start(t); o.stop(t+dur+.01);
-  }
-  function hitSound(){ click(1200,.05,.35); click(1600,.05,.3,.04); }
 
   // ---------- Fire ----------
-  let lastShot = 0;
+  let lastShot = 0, shotsFired = 0;
   function fire(){
     const now = performance.now();
-    if (reloading || now - lastShot < 140) return;
-    if (ammo <= 0){ click(500,.04,.4); if (reserve>0) reload(); return; }
-    lastShot = now; ammo--; updAmmo();
-    shotSound(); if (navigator.vibrate) navigator.vibrate(25);
-    // recoil
-    gun.animate([{transform:'translate(0,0) rotate(0)'},{transform:'translate(6px,26px) rotate(-6deg)',offset:.2},{transform:'translate(0,0) rotate(0)'}],{duration:180,easing:'ease-out'});
-    slide.animate([{transform:'translateY(0)'},{transform:'translateY(22px)',offset:.3},{transform:'translateY(0)'}],{duration:120});
-    muzzle.animate([{opacity:1,transform:`scale(1.1) rotate(${Math.random()*90}deg)`},{opacity:0,transform:'scale(.6)'}],{duration:70});
+    if (reloading || now - lastShot < 150) return;
+    if (ammo <= 0){ play('dry', .9); if (reserve > 0) reload(); return; }
+    lastShot = now; ammo--; shotsFired++; updAmmo();
+    play('shot', 1, .96 + Math.random()*.08);
+    play('casing', .35, .9 + Math.random()*.2, .28);
+    if (navigator.vibrate) navigator.vibrate(30);
+    kick = 1;
+    $('muzzle').animate([{opacity:1,transform:`translate(-50%,-58%) scale(1.15) rotate(${Math.random()*90}deg)`},{opacity:0,transform:'translate(-50%,-58%) scale(.6)'}],{duration:70});
+    $('smoke').animate([{opacity:.8,transform:'translate(-50%,-80%) scale(.6)'},{opacity:0,transform:'translate(-50%,-160%) scale(2)'}],{duration:700,easing:'ease-out'});
     $('flash').animate([{opacity:1},{opacity:0}],{duration:90});
-    $('cross').animate([{width:'70px',height:'70px'},{width:'44px',height:'44px'}],{duration:220,easing:'ease-out'});
-    stage.animate([{transform:'translate(0,0)'},{transform:`translate(${(Math.random()-.5)*8}px,${-4-Math.random()*4}px)`},{transform:'translate(0,0)'}],{duration:120});
-    // casing sound
-    click(3200,.02,.15,.25); click(2600,.02,.1,.33);
+    $('stage').animate([{transform:'translate(0,0)'},{transform:`translate(${(Math.random()-.5)*8}px,${-5-Math.random()*4}px)`},{transform:'translate(0,0)'}],{duration:120});
+    if (!ads) $('cross').animate([{width:'72px',height:'72px'},{width:'44px',height:'44px'}],{duration:220,easing:'ease-out'});
 
-    // impact with slight spread
-    const ix = W/2 + (Math.random()-.5)*10, iy = H/2 + (Math.random()-.5)*10;
-    const tgt = targetAtCenter();
-    if (tgt){
-      const head = iy < tgt.y + tgt.h*.22;
-      const dmg = head ? 50 : 25;
-      hp = Math.max(0, hp - dmg); $('hpFill').style.width = hp+'%';
-      $('hpFill').style.background = hp > 50 ? '#5cff8a' : hp > 25 ? '#ffd23f' : '#ff3b3b';
+    // spread: tight when aiming, wider from the hip
+    const spread = ads ? 4 : 16;
+    const ix = W/2 + (Math.random()-.5)*spread, iy = H/2 + (Math.random()-.5)*spread;
+    const t = targetAtCenter();
+    if (t){
+      const head = iy < t.y + t.h*.2;
+      const dmg = head ? 50 : 20 + (Math.random()*10|0);
+      t.hp = Math.max(0, t.hp - dmg); t.hitT = now;
       score += head ? 150 : 100;
-      floats.push({x:ix+30, y:iy-20, t:now, txt: head ? 'HEADSHOT +150' : '+100', c: head ? '#ffd23f' : '#fff'});
-      $('hitm').animate([{opacity:1,transform:'translate(-50%,-50%) rotate(45deg) scale(1.3)'},{opacity:0,transform:'translate(-50%,-50%) rotate(45deg) scale(1)'}],{duration:260});
-      hitSound();
-      for (let i=0;i<14;i++){ const a = Math.random()*Math.PI*2, v = 1+Math.random()*4; sparks.push({x:ix,y:iy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1,c:'255,60,60'}); }
-      if (hp <= 0){
-        kills++; score += 500; $('kills').textContent = 'KILLS '+kills;
-        $('kill').animate([{opacity:0,transform:'translateX(-50%) scale(1.4)'},{opacity:1,transform:'translateX(-50%) scale(1)',offset:.15},{opacity:1,offset:.8},{opacity:0}],{duration:1400});
-        click(900,.08,.4); click(1350,.12,.4,.09);
-        setTimeout(()=>{ hp = 100; $('hpFill').style.width='100%'; $('hpFill').style.background='#5cff8a'; }, 1400);
+      floats.push({x:ix+28, y:iy-18, t:now, txt: head ? `HEADSHOT ${dmg}` : `${dmg}`, c: head ? '#ffd23f' : '#fff', big: head});
+      $('hitm').classList.toggle('red', t.hp <= 0);
+      $('hitm').animate([{opacity:1,transform:'translate(-50%,-50%) rotate(45deg) scale(1.35)'},{opacity:0,transform:'translate(-50%,-50%) rotate(45deg) scale(1)'}],{duration:280});
+      play('hit', .7, head ? 1.25 : 1, .02);
+      for (let i=0;i<16;i++){ const a = Math.random()*Math.PI*2, v = 1+Math.random()*4; sparks.push({x:ix,y:iy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1,c:'255,50,50'}); }
+      if (t.hp <= 0){
+        t.dead = now; kills++; score += 500; $('kills').textContent = 'KILLS '+kills;
+        $('kill').textContent = head ? 'HEADSHOT ELIMINATION' : 'ELIMINATED';
+        $('kill').animate([{opacity:0,transform:'translateX(-50%) scale(1.4)'},{opacity:1,transform:'translateX(-50%) scale(1)',offset:.15},{opacity:1,offset:.8},{opacity:0}],{duration:1500});
+        play('hit', .9, .7, .12);
+        setTimeout(() => { t.hp = 100; t.dead = 0; }, 3000);
       }
     } else {
       holes.push({x:ix,y:iy,t:now,r:3+Math.random()*2,rot:Math.random()*6});
       for (let i=0;i<18;i++){ const a = Math.random()*Math.PI*2, v = 1+Math.random()*5; sparks.push({x:ix,y:iy,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1,life:1,c:'255,210,120'}); }
-      score += 0;
     }
     $('score').textContent = 'SCORE '+score;
-    if (ammo === 0 && reserve > 0) setTimeout(reload, 300);
+    if (ammo === 0 && reserve > 0) setTimeout(reload, 350);
   }
 
   function reload(){
-    if (reloading || ammo === 12 || reserve === 0) return;
-    reloading = true; $('ammo').innerHTML = '<span style="font-size:20px">RELOADING</span>';
-    click(700,.05,.4); click(1100,.04,.4,.6); click(1500,.05,.5,1.1);
-    gun.animate([{transform:'translateY(0) rotate(0)'},{transform:'translateY(40%) rotate(-18deg)',offset:.4},{transform:'translateY(40%) rotate(-18deg)',offset:.7},{transform:'translateY(0) rotate(0)'}],{duration:1300,easing:'ease-in-out'});
-    setTimeout(()=>{ const need = 12-ammo, take = Math.min(need, reserve); ammo += take; reserve -= take; reloading = false; updAmmo(); }, 1300);
+    if (reloading || ammo === MAG) return;
+    if (reserve === 0) reserve = 60;
+    reloading = true; if (ads) setAds(false);
+    $('ammo').innerHTML = '<span style="font-size:20px">RELOADING</span>';
+    play('reload', 1);
+    const start = performance.now(), dur = 1900;
+    (function anim(){ const p = (performance.now()-start)/dur; drop = p < 1 ? Math.sin(p*Math.PI)*H*.35 : 0; if (p < 1) requestAnimationFrame(anim); })();
+    setTimeout(() => { const take = Math.min(MAG-ammo, reserve); ammo += take; reserve -= take; reloading = false; updAmmo(); }, dur);
   }
   function updAmmo(){ $('ammo').innerHTML = `${ammo}<small> / ${reserve}</small>`; $('ammo').style.color = ammo <= 3 ? '#ff5a5a' : '#fff'; }
 
-  // idle sway
-  function sway(){
-    const t = performance.now()/1000;
-    if (!reloading) gun.style.translate = `${Math.sin(t*1.3)*3}px ${Math.abs(Math.cos(t*1.3))*4}px`;
-    requestAnimationFrame(sway);
+  function setAds(on){
+    ads = on; $('aim').classList.toggle('on', on);
+    $('camWrap').classList.toggle('ads', on); $('vig').classList.toggle('ads', on); $('cross').classList.toggle('hide', on);
   }
 
   // ---------- Render ----------
   function loop(){
     const now = performance.now();
     ctx.clearRect(0,0,W,H);
-    // target markers
-    const tgt = targetAtCenter();
-    $('cross').classList.toggle('on', !!tgt);
-    for (const p of people){
-      const cx = p.x + p.w/2, ty = Math.max(28, p.y - 10);
+    // smooth tracks
+    for (const t of tracks){ t.x += (t.tx-t.x)*.35; t.y += (t.ty-t.y)*.35; t.w += (t.tw-t.w)*.35; t.h += (t.th-t.h)*.35; }
+    const aimed = targetAtCenter();
+    $('cross').classList.toggle('on', !!aimed);
+
+    for (const t of tracks){
+      const cx = t.x + t.w/2, top = Math.max(40, t.y - 14);
+      // hit flash on body
+      const since = now - t.hitT;
+      if (since < 160){
+        ctx.fillStyle = `rgba(255,0,0,${.28*(1-since/160)})`;
+        ctx.beginPath(); ctx.ellipse(cx, t.y+t.h*.45, t.w*.38, t.h*.48, 0, 0, Math.PI*2); ctx.fill();
+      }
+      if (t.dead){
+        const a = Math.max(0, 1-(now-t.dead)/3000);
+        ctx.fillStyle = `rgba(0,0,0,${.35*a})`; ctx.fillRect(t.x, t.y, t.w, t.h);
+        ctx.font = '800 14px Inter,system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = `rgba(255,59,59,${a})`;
+        ctx.fillText('DOWN', cx, top - 6); ctx.textAlign = 'left';
+        continue;
+      }
+      // marker
       ctx.fillStyle = '#ff2d2d'; ctx.strokeStyle = 'rgba(0,0,0,.5)'; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(cx-9, ty-14); ctx.lineTo(cx+9, ty-14); ctx.lineTo(cx, ty); ctx.closePath(); ctx.fill(); ctx.stroke();
-      if (p === tgt){
+      ctx.beginPath(); ctx.moveTo(cx-8, top-12); ctx.lineTo(cx+8, top-12); ctx.lineTo(cx, top); ctx.closePath(); ctx.fill(); ctx.stroke();
+      // health bar
+      const bw = Math.min(110, Math.max(60, t.w*.5)), bx = cx - bw/2, by = top - 26;
+      ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(bx-1, by-1, bw+2, 8);
+      ctx.fillStyle = t.hp > 50 ? '#5cff8a' : t.hp > 25 ? '#ffd23f' : '#ff3b3b';
+      ctx.fillRect(bx, by, bw*t.hp/100, 6);
+      if (t === aimed){
         ctx.strokeStyle = 'rgba(255,45,45,.85)'; ctx.lineWidth = 2; const c = 18;
-        [[p.x,p.y,1,1],[p.x+p.w,p.y,-1,1],[p.x,p.y+p.h,1,-1],[p.x+p.w,p.y+p.h,-1,-1]].forEach(([x,y,dx,dy])=>{ctx.beginPath();ctx.moveTo(x+dx*c,y);ctx.lineTo(x,y);ctx.lineTo(x,y+dy*c);ctx.stroke();});
+        [[t.x,t.y,1,1],[t.x+t.w,t.y,-1,1],[t.x,t.y+t.h,1,-1],[t.x+t.w,t.y+t.h,-1,-1]].forEach(([x,y,dx,dy])=>{ctx.beginPath();ctx.moveTo(x+dx*c,y);ctx.lineTo(x,y);ctx.lineTo(x,y+dy*c);ctx.stroke();});
       }
     }
-    // bullet holes
     for (let i=holes.length-1;i>=0;i--){
       const h = holes[i], age = (now-h.t)/6000; if (age>1){ holes.splice(i,1); continue; }
       const a = 1-age; ctx.save(); ctx.translate(h.x,h.y); ctx.rotate(h.rot);
@@ -316,30 +386,33 @@ canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
       for (let k=0;k<5;k++){ const an = k*1.25; ctx.beginPath(); ctx.moveTo(Math.cos(an)*h.r,Math.sin(an)*h.r); ctx.lineTo(Math.cos(an)*h.r*3.2,Math.sin(an)*h.r*3.2); ctx.stroke(); }
       ctx.fillStyle = `rgba(0,0,0,${a})`; ctx.beginPath(); ctx.arc(0,0,h.r,0,7); ctx.fill(); ctx.restore();
     }
-    // sparks
     for (let i=sparks.length-1;i>=0;i--){
       const s = sparks[i]; s.x+=s.vx; s.y+=s.vy; s.vy+=.2; s.life-=.05; if (s.life<=0){ sparks.splice(i,1); continue; }
       ctx.strokeStyle = `rgba(${s.c},${s.life})`; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(s.x,s.y); ctx.lineTo(s.x-s.vx*2,s.y-s.vy*2); ctx.stroke();
     }
-    // floating score
     for (let i=floats.length-1;i>=0;i--){
       const f = floats[i], age = (now-f.t)/900; if (age>1){ floats.splice(i,1); continue; }
-      ctx.globalAlpha = 1-age; ctx.fillStyle = f.c; ctx.font = '800 16px Inter,system-ui,sans-serif';
+      ctx.globalAlpha = 1-age; ctx.fillStyle = f.c; ctx.font = `800 ${f.big?18:16}px Inter,system-ui,sans-serif`;
       ctx.fillText(f.txt, f.x, f.y - age*40); ctx.globalAlpha = 1;
     }
     requestAnimationFrame(loop);
   }
 
   // ---------- Input ----------
-  const fireBtn = $('fire'); let auto = null;
-  fireBtn.addEventListener('pointerdown', e => { e.stopPropagation(); fireBtn.classList.add('down'); fire(); auto = setInterval(fire, 160); });
-  const up = () => { fireBtn.classList.remove('down'); clearInterval(auto); };
-  fireBtn.addEventListener('pointerup', up); fireBtn.addEventListener('pointerleave', up); fireBtn.addEventListener('pointercancel', up);
-  stage.addEventListener('pointerdown', () => fire());
-  $('reload').onclick = e => { e.stopPropagation(); reload(); if (reserve === 0 && ammo === 0){ reserve = 48; updAmmo(); } };
+  function bindFire(btn){
+    let auto = null;
+    btn.addEventListener('pointerdown', e => { e.stopPropagation(); btn.classList.add('down'); fire(); auto = setInterval(fire, 170); });
+    const up = () => { btn.classList.remove('down'); clearInterval(auto); };
+    ['pointerup','pointerleave','pointercancel'].forEach(ev => btn.addEventListener(ev, up));
+  }
+  bindFire($('fire')); bindFire($('fireL'));
+  $('stage').addEventListener('pointerdown', () => fire());
+  $('aim').addEventListener('pointerdown', e => { e.stopPropagation(); if (!reloading) setAds(!ads); });
+  $('reload').onclick = e => { e.stopPropagation(); reload(); };
   $('flip').onclick = e => { e.stopPropagation(); facing = facing==='environment' ? 'user' : 'environment'; startCam().catch(()=>{}); };
   $('snd').onclick = e => { e.stopPropagation(); soundOn = !soundOn; $('sndPath').setAttribute('d', soundOn ? 'M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13' : 'M11 5 6 9H3v6h3l5 4zM22 9l-6 6M16 9l6 6'); };
-  addEventListener('keydown', e => { if (e.code==='Space') fire(); if (e.key==='r') reload(); });
+  addEventListener('keydown', e => { if (e.code==='Space') fire(); if (e.key==='r') reload(); if (e.key==='e') setAds(!ads); });
+  addEventListener('contextmenu', e => e.preventDefault());
 })();
 </script>
 </body>
