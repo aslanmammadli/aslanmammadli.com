@@ -121,7 +121,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
   <h1>STRIKE</h1>
   <p>Your camera becomes the battlefield. Aim at a friend, tap the sight button to aim down sights, fire. Every player gets a health bar.</p>
   <button id="go"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg>Start game</button>
-  <div id="rotate">Best played in landscape. Sound on.</div>
+  <div id="rotate">Best played in landscape. Turn sound up.</div>
   <div id="err"></div>
 </div>
 
@@ -210,20 +210,37 @@ canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
   async function loadSounds(){
     const names = ['shot','reload','casing','dry','hit'];
     await Promise.all(names.map(async n => {
-      try { const r = await fetch(`assets/${n}.mp3`); sfx[n] = await audio.decodeAudioData(await r.arrayBuffer()); } catch(_){}
+      try {
+        const r = await fetch(`assets/${n}.mp3`), buf = await r.arrayBuffer();
+        sfx[n] = await new Promise((ok, no) => audio.decodeAudioData(buf, ok, no));
+      } catch(_){ const el = new Audio(`assets/${n}.mp3`); el.preload = 'auto'; sfx[n] = el; }
     }));
   }
   function play(name, vol=1, rate=1, delay=0){
     if (!soundOn || !audio || !sfx[name]) return;
     if (audio.state === 'suspended') audio.resume();
+    if (sfx[name] instanceof HTMLAudioElement){ const el = sfx[name].cloneNode(); el.volume = Math.min(1, vol); setTimeout(() => el.play().catch(()=>{}), delay*1000); return; }
     const s = audio.createBufferSource(); s.buffer = sfx[name]; s.playbackRate.value = rate;
     const g = audio.createGain(); g.gain.value = vol;
     s.connect(g).connect(audio.destination); s.start(audio.currentTime + delay);
   }
 
+  function boom(){
+    if (!soundOn || !audio) return;
+    const t = audio.currentTime;
+    const o = audio.createOscillator(); o.type = 'sine';
+    o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(38, t+.18);
+    const g = audio.createGain(); g.gain.setValueAtTime(.9, t); g.gain.exponentialRampToValueAtTime(.001, t+.25);
+    o.connect(g).connect(audio.destination); o.start(t); o.stop(t+.27);
+  }
+
   $('go').onclick = async () => {
     try {
+      // iPhone: play through the silent switch
+      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch(_){}
       audio = new (window.AudioContext || window.webkitAudioContext)();
+      try { const o = audio.createBufferSource(); o.buffer = audio.createBuffer(1,1,22050); o.connect(audio.destination); o.start(0); } catch(_){}
+      audio.resume();
       enableGyro();
       await startCam();
       $('start').style.display = 'none';
@@ -284,8 +301,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
     if (reloading || now - lastShot < 150) return;
     if (ammo <= 0){ play('dry', .9); if (reserve > 0) reload(); return; }
     lastShot = now; ammo--; shotsFired++; updAmmo();
-    play('shot', 1, .96 + Math.random()*.08);
-    play('casing', .35, .9 + Math.random()*.2, .28);
+    play('shot', 1, .96 + Math.random()*.08); boom();
+    play('casing', .25, .9 + Math.random()*.2, .28);
     if (navigator.vibrate) navigator.vibrate(30);
     kick = 1;
     $('muzzle').animate([{opacity:1,transform:`translate(-50%,-58%) scale(1.15) rotate(${Math.random()*90}deg)`},{opacity:0,transform:'translate(-50%,-58%) scale(.6)'}],{duration:70});
