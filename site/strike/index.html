@@ -72,6 +72,51 @@ canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #reload svg,#flip svg,#snd svg{width:22px;height:22px}
 #flip{width:44px;height:44px;right:18px;top:max(12px,env(safe-area-inset-top))}
 #snd{width:44px;height:44px;right:70px;top:max(12px,env(safe-area-inset-top))}
+/* multiplayer */
+.ov{position:fixed;inset:0;z-index:15;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px;background:rgba(5,5,8,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.ov.show{display:flex}
+.ov h2{font-size:26px;font-weight:900;letter-spacing:.08em}
+.code{font-size:44px;font-weight:900;letter-spacing:.3em;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:6px 18px 6px 30px}
+.muted{opacity:.65;font-size:13px}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.b{border:0;border-radius:999px;padding:13px 24px;font-size:15px;font-weight:700;background:#fff;color:#000;cursor:pointer}
+.b.ghost{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.25)}
+.b:disabled{opacity:.35}
+.inp{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:12px;padding:12px 14px;font-size:16px;font-weight:600;text-align:center;outline:none;width:200px}
+.inp.code6{letter-spacing:.3em;text-transform:uppercase;width:170px}
+.players{display:flex;gap:14px;align-items:center;font-weight:800;font-size:18px}
+.players .vs{opacity:.5;font-size:13px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#5cff8a;margin-right:6px}
+.dot.off{background:#666}
+select.inp{width:auto;text-align:left}
+#count{font-size:120px;font-weight:900;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;text-shadow:0 4px 30px rgba(0,0,0,.7)}
+#deadOv{background:rgba(80,0,0,.45);backdrop-filter:grayscale(1) blur(2px);-webkit-backdrop-filter:grayscale(1) blur(2px)}
+#deadOv h2{color:#ff4d4d}
+#results{background:rgba(5,5,8,.92);justify-content:flex-start;overflow:auto;padding-top:max(24px,env(safe-area-inset-top))}
+#resTitle{font-size:46px;font-weight:900;letter-spacing:.1em}
+#resTitle.win{color:#ffd23f}#resTitle.lose{color:#ff4d4d}
+#resScore{font-size:22px;font-weight:800}
+table.st{border-collapse:collapse;font-size:14px;min-width:min(560px,92vw)}
+table.st th,table.st td{padding:8px 10px;border-bottom:1px solid rgba(255,255,255,.12);text-align:center}
+table.st th{font-size:11px;letter-spacing:.12em;opacity:.6;font-weight:700}
+table.st td:first-child,table.st th:first-child{text-align:left;font-weight:800}
+.tl{width:min(560px,92vw);text-align:left;font-size:13px;max-height:30vh;overflow:auto;background:rgba(255,255,255,.05);border-radius:12px;padding:10px 14px}
+.tl div{padding:4px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.tl .k{color:#ff6b6b;font-weight:700}
+.tl time{opacity:.5;margin-right:8px;font-variant-numeric:tabular-nums}
+#mpHud{display:none;position:fixed;z-index:5;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);align-items:center;gap:10px;font-weight:900;font-size:18px;pointer-events:none;text-shadow:0 1px 4px rgba(0,0,0,.8)}
+#mpHud .sc{background:rgba(0,0,0,.45);border-radius:10px;padding:4px 12px;border:1px solid rgba(255,255,255,.15)}
+#mpHud .me{color:#5cff8a}#mpHud .op{color:#ff6b6b}
+#myHp{display:none;position:fixed;z-index:5;left:18px;top:calc(max(12px,env(safe-area-inset-top)) + 44px);width:180px;pointer-events:none}
+#myHp .lbl{font-size:10px;letter-spacing:.2em;opacity:.75;margin-bottom:4px;text-shadow:0 1px 3px #000}
+#myHp .bar{height:9px;background:rgba(255,255,255,.18);border-radius:5px;overflow:hidden}
+#myHpFill{height:100%;width:100%;background:#5cff8a;transition:width .15s}
+#feed{position:fixed;z-index:5;right:18px;top:calc(max(12px,env(safe-area-inset-top)) + 54px);display:flex;flex-direction:column;gap:4px;align-items:flex-end;pointer-events:none}
+#feed div{background:rgba(0,0,0,.45);border-radius:8px;padding:4px 10px;font-size:12px;font-weight:700;display:flex;align-items:center;gap:6px}
+#feed svg{width:14px;height:14px;stroke:#ff6b6b;fill:none;stroke-width:2}
+#hitBy{position:fixed;left:50%;top:62%;transform:translateX(-50%);z-index:6;font-weight:800;color:#ff6b6b;opacity:0;pointer-events:none;text-shadow:0 2px 6px #000;white-space:nowrap}
+#hist{width:min(360px,90vw);font-size:12px;opacity:.75;text-align:left}
+#hist div{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid rgba(255,255,255,.08)}
 /* start */
 #start{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:radial-gradient(circle at 50% 35%,#2a1414,#070505 70%);text-align:center;padding:24px}
 #start img{height:28vh;filter:drop-shadow(0 10px 30px rgba(255,60,60,.25))}
@@ -114,6 +159,33 @@ canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 <div id="status">Loading target scanner</div>
 <div class="hud" id="ammoBox"><div id="ammo">15<small> / 60</small></div><div id="gunName">SIDEARM 9MM</div></div>
 <div id="kill">ELIMINATED</div>
+<div id="mpHud"><span class="sc me" id="hudMe">YOU 0</span><span style="opacity:.6;font-size:12px" id="hudGoal">FIRST TO 5</span><span class="sc op" id="hudOp">0 RIVAL</span></div>
+<div id="myHp"><div class="lbl">YOUR HEALTH</div><div class="bar"><div id="myHpFill"></div></div></div>
+<div id="feed"></div>
+<div id="hitBy"></div>
+
+<div class="ov" id="lobby">
+  <h2>MATCH LOBBY</h2>
+  <div class="muted" id="lobbyHint">Share this code with your opponent</div>
+  <div class="code" id="lobbyCode">0000</div>
+  <div class="players"><span id="lpMe"><span class="dot"></span>You</span><span class="vs">VS</span><span id="lpOp"><span class="dot off"></span>Waiting</span></div>
+  <div class="row" id="hostCtl">
+    <select id="goalSel" class="inp"><option value="3">First to 3 kills</option><option value="5" selected>First to 5 kills</option><option value="10">First to 10 kills</option></select>
+    <button id="startMatch" class="b" disabled>Start match</button>
+  </div>
+  <div class="muted" id="lobbyStatus">Connecting</div>
+  <button class="b ghost" id="leave1" style="padding:8px 18px;font-size:13px">Leave</button>
+</div>
+<div class="ov" id="count"></div>
+<div class="ov" id="deadOv"><h2 id="deadTxt">ELIMINATED</h2><div class="muted" id="deadSub">Respawning in 3</div></div>
+<div class="ov" id="results">
+  <div id="resTitle">VICTORY</div>
+  <div id="resScore">5 : 3</div>
+  <div class="muted" id="resNote"></div>
+  <table class="st"><thead><tr><th>PLAYER</th><th>KILLS</th><th>DEATHS</th><th>SHOTS</th><th>HITS</th><th>HEADSHOTS</th><th>ACCURACY</th><th>DAMAGE</th></tr></thead><tbody id="resBody"></tbody></table>
+  <div class="tl" id="resTl"></div>
+  <div class="row"><button class="b" id="rematch">Rematch</button><button class="b ghost" id="shareRes">Share results</button><button class="b ghost" id="exitRes">Exit</button></div>
+</div>
 
 <button class="btn" id="fire" aria-label="Fire"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg></button>
 <button class="btn" id="fireL" aria-label="Fire"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg></button>
@@ -126,12 +198,23 @@ canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
   <img src="assets/gun.webp" alt="">
   <span class="tag">REAL LIFE SHOOTING GAME</span>
   <h1>STRIKE</h1>
-  <p>Your camera becomes the battlefield. Aim at a friend, tap the sight button to aim down sights, fire. Every player gets a health bar.</p>
-  <button id="go"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg>Start game</button>
+  <p>Your camera becomes the battlefield. Create a match, send the code to a friend, and shoot each other for real.</p>
+  <input id="nameIn" class="inp" maxlength="14" placeholder="Your name">
+  <div class="row">
+    <button id="create" class="b">Create match</button>
+    <button id="joinOpen" class="b ghost">Join match</button>
+  </div>
+  <div class="row" id="joinRow" style="display:none">
+    <input id="codeIn" class="inp code6" maxlength="4" placeholder="CODE" inputmode="numeric">
+    <button id="join" class="b">Join</button>
+  </div>
+  <button id="go" class="b ghost" style="padding:10px 20px;font-size:13px">Practice solo</button>
+  <div id="hist"></div>
   <div id="rotate">Best played in landscape. Turn sound up.</div>
   <div id="err"></div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
 <script>
@@ -258,7 +341,9 @@ canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
     o.connect(g).connect(audio.destination); o.start(t); o.stop(t+.27);
   }
 
-  $('go').onclick = async () => {
+  let booted = false;
+  async function boot(){
+    if (booted) return true;
     try {
       // iPhone: play through the silent switch
       try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch(_){}
@@ -270,8 +355,10 @@ canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
       $('start').style.display = 'none';
       try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(()=>{}); } catch(_){}
       loadSounds(); loop(); gunLoop(); loadModel();
-    } catch(e){ $('err').textContent = 'Camera access is needed. Allow it in your browser settings and try again.'; }
-  };
+      booted = true; return true;
+    } catch(e){ $('err').textContent = 'Camera access is needed. Allow it in your browser settings and try again.'; return false; }
+  }
+  $('go').onclick = () => { MP.on = false; boot(); };
 
   // ---------- Detection and tracking ----------
   async function loadModel(){
@@ -324,7 +411,9 @@ canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
     const now = performance.now();
     if (reloading || now - lastShot < 150) return;
     if (ammo <= 0){ play('dry', .9); if (reserve > 0) reload(); return; }
+    if (MP.on && MP.me.dead) return;
     lastShot = now; ammo--; shotsFired++; updAmmo();
+    if (MP.on && MP.state === 'live') MP.myStats.shots++;
     play('shot', 1, .97 + Math.random()*.06);
     play('casing', .25, .9 + Math.random()*.2, .28);
     if (navigator.vibrate) navigator.vibrate(30);
@@ -340,7 +429,20 @@ canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
     const spread = ads ? 4 : 16;
     const ix = W/2 + (Math.random()-.5)*spread, iy = H/2 + (Math.random()-.5)*spread;
     const t = targetAtCenter();
-    if (t){
+    if (t && MP.on && !(MP.state === 'live' && !MP.op.dead)){
+      // opponent not hittable right now (lobby, countdown or respawning)
+      holes.push({x:ix,y:iy,t:now,r:3,rot:0});
+    } else if (t && MP.on){
+      const head = iy < t.y + t.h*.2;
+      const dmg = head ? 50 : 20 + (Math.random()*10|0);
+      t.hitT = now; MP.myStats.hits++; if (head) MP.myStats.heads++;
+      MP.send({t:'hit', dmg, head});
+      floats.push({x:ix+28, y:iy-18, t:now, txt: head ? `HEADSHOT ${dmg}` : `${dmg}`, c: head ? '#ffd23f' : '#fff', big: head});
+      $('hitm').classList.toggle('red', MP.op.hp - dmg <= 0);
+      $('hitm').animate([{opacity:1,transform:'translate(-50%,-50%) rotate(45deg) scale(1.35)'},{opacity:0,transform:'translate(-50%,-50%) rotate(45deg) scale(1)'}],{duration:280});
+      play('hit', .7, head ? 1.25 : 1, .02);
+      for (let i=0;i<16;i++){ const a = Math.random()*Math.PI*2, v = 1+Math.random()*4; sparks.push({x:ix,y:iy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1,c:'255,50,50'}); }
+    } else if (t){
       const head = iy < t.y + t.h*.2;
       const dmg = head ? 50 : 20 + (Math.random()*10|0);
       t.hp = Math.max(0, t.hp - dmg); t.hitT = now;
@@ -387,6 +489,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
     ctx.clearRect(0,0,W,H);
     // smooth tracks
     for (const t of tracks){ t.x += (t.tx-t.x)*.35; t.y += (t.ty-t.y)*.35; t.w += (t.tw-t.w)*.35; t.h += (t.th-t.h)*.35; }
+    if (MP.on) for (const t of tracks){ t.hp = MP.op.hp; t.dead = MP.op.dead || 0; }
     const aimed = targetAtCenter();
     $('cross').classList.toggle('on', !!aimed);
 
@@ -402,7 +505,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
         const a = Math.max(0, 1-(now-t.dead)/3000);
         ctx.fillStyle = `rgba(0,0,0,${.35*a})`; ctx.fillRect(t.x, t.y, t.w, t.h);
         ctx.font = '800 14px Inter,system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = `rgba(255,59,59,${a})`;
-        ctx.fillText('DOWN', cx, top - 6); ctx.textAlign = 'left';
+        ctx.fillText(MP.on ? 'RESPAWNING' : 'DOWN', cx, top - 6); ctx.textAlign = 'left';
         continue;
       }
       // marker
@@ -413,6 +516,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
       ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(bx-1, by-1, bw+2, 8);
       ctx.fillStyle = t.hp > 50 ? '#5cff8a' : t.hp > 25 ? '#ffd23f' : '#ff3b3b';
       ctx.fillRect(bx, by, bw*t.hp/100, 6);
+      if (MP.on && MP.op.name){ ctx.font = '800 12px Inter,system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.fillText(MP.op.name.toUpperCase(), cx, by - 6); ctx.textAlign = 'left'; }
       if (t === aimed){
         ctx.strokeStyle = 'rgba(255,45,45,.85)'; ctx.lineWidth = 2; const c = 18;
         [[t.x,t.y,1,1],[t.x+t.w,t.y,-1,1],[t.x,t.y+t.h,1,-1],[t.x+t.w,t.y+t.h,-1,-1]].forEach(([x,y,dx,dy])=>{ctx.beginPath();ctx.moveTo(x+dx*c,y);ctx.lineTo(x,y);ctx.lineTo(x,y+dy*c);ctx.stroke();});
@@ -438,6 +542,252 @@ canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
     }
     requestAnimationFrame(loop);
   }
+
+
+  // ================= Multiplayer (2 players, peer to peer) =================
+  const ICON_KILL = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg>';
+  const MP = {
+    on:false, host:false, peer:null, conn:null, code:'', state:'idle', goal:5, t0:0,
+    me:{name:'', hp:100, dead:0, kills:0, deaths:0},
+    op:{name:'', hp:100, dead:0, kills:0, deaths:0},
+    myStats:{shots:0,hits:0,heads:0,dmg:0}, opStats:null, log:[], ended:false,
+    send(o){ try { if (this.conn && this.conn.open) this.conn.send(o); } catch(_){} }
+  };
+  const esc = x => String(x).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const fmtT = ms => { const s = Math.max(0, ms/1000|0); return `${s/60|0}:${String(s%60).padStart(2,'0')}`; };
+  const PREFIX = 'aslanmammadli-strike-';
+
+  try { $('nameIn').value = localStorage.getItem('strike_name') || ''; } catch(_){}
+  function myName(){
+    const n = ($('nameIn').value || '').trim() || 'Player';
+    try { localStorage.setItem('strike_name', n); } catch(_){}
+    return n.slice(0,14);
+  }
+  function show(id, on){ $(id).classList.toggle('show', on); }
+  function lobbyUI(){
+    $('lobbyCode').textContent = MP.code;
+    $('lpMe').innerHTML = `<span class="dot"></span>${esc(MP.me.name)}`;
+    const c = MP.conn && MP.conn.open;
+    $('lpOp').innerHTML = `<span class="dot ${c?'':'off'}"></span>${c ? esc(MP.op.name || 'Opponent') : 'Waiting'}`;
+    $('hostCtl').style.display = MP.host ? 'flex' : 'none';
+    $('startMatch').disabled = !c;
+    $('lobbyHint').textContent = MP.host ? 'Share this code with your opponent' : 'Joined match';
+    $('lobbyStatus').textContent = c ? (MP.host ? 'Opponent connected. Start when ready.' : 'Waiting for host to start') : (MP.host ? 'Waiting for opponent to join' : 'Connecting');
+  }
+
+  function bindConn(conn){
+    MP.conn = conn;
+    conn.on('open', () => { MP.send({t:'hello', name:MP.me.name}); lobbyUI(); });
+    conn.on('data', onMsg);
+    conn.on('close', () => {
+      if (MP.state === 'live' || MP.state === 'count'){ finish(MP.me.name, 'Opponent disconnected'); }
+      MP.conn = null; lobbyUI();
+    });
+    conn.on('error', () => {});
+  }
+  function newPeer(id){
+    return new Peer(id, {debug:0, config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'}]}});
+  }
+
+  async function createMatch(){
+    if (typeof Peer === 'undefined'){ $('err').textContent = 'Could not load multiplayer. Check your connection.'; return; }
+    MP.me.name = myName();
+    if (!await boot()) return;
+    MP.on = true; MP.host = true; resetMatch();
+    const tryCreate = () => {
+      MP.code = String(1000 + Math.random()*9000|0);
+      const peer = newPeer(PREFIX + MP.code); MP.peer = peer;
+      peer.on('open', () => { lobbyUI(); });
+      peer.on('connection', c => { if (MP.conn && MP.conn.open){ c.close(); return; } bindConn(c); });
+      peer.on('error', e => { if (e.type === 'unavailable-id'){ peer.destroy(); tryCreate(); } else { $('lobbyStatus').textContent = 'Connection problem: ' + e.type; } });
+    };
+    tryCreate(); show('lobby', true); lobbyUI();
+  }
+  async function joinMatch(){
+    if (typeof Peer === 'undefined'){ $('err').textContent = 'Could not load multiplayer. Check your connection.'; return; }
+    const code = ($('codeIn').value || '').replace(/\D/g,'');
+    if (code.length !== 4){ $('err').textContent = 'Enter the 4 digit code'; return; }
+    MP.me.name = myName();
+    if (!await boot()) return;
+    MP.on = true; MP.host = false; MP.code = code; resetMatch();
+    const peer = newPeer(); MP.peer = peer;
+    peer.on('open', () => { bindConn(peer.connect(PREFIX + code, {reliable:true})); });
+    peer.on('error', e => { $('lobbyStatus').textContent = e.type === 'peer-unavailable' ? 'No match with that code' : 'Connection problem: ' + e.type; });
+    show('lobby', true); lobbyUI();
+  }
+
+  function resetMatch(){
+    Object.assign(MP.me, {hp:100, dead:0, kills:0, deaths:0});
+    Object.assign(MP.op, {hp:100, dead:0, kills:0, deaths:0});
+    MP.myStats = {shots:0,hits:0,heads:0,dmg:0}; MP.opStats = null; MP.log = []; MP.ended = false;
+    updHud();
+  }
+  function updHud(){
+    const on = MP.on && (MP.state === 'live' || MP.state === 'count');
+    $('mpHud').style.display = on ? 'flex' : 'none';
+    $('myHp').style.display = on ? 'block' : 'none';
+    $('top').style.display = on ? 'none' : 'flex';
+    $('status').style.display = on ? 'none' : '';
+    $('hudMe').textContent = `${MP.me.name.toUpperCase()} ${MP.me.kills}`;
+    $('hudOp').textContent = `${MP.op.kills} ${(MP.op.name||'RIVAL').toUpperCase()}`;
+    $('hudGoal').textContent = `FIRST TO ${MP.goal}`;
+    $('myHpFill').style.width = MP.me.hp + '%';
+    $('myHpFill').style.background = MP.me.hp > 50 ? '#5cff8a' : MP.me.hp > 25 ? '#ffd23f' : '#ff3b3b';
+  }
+  function feed(html){
+    const d = document.createElement('div'); d.innerHTML = html; $('feed').prepend(d);
+    setTimeout(() => d.remove(), 5000);
+    while ($('feed').children.length > 4) $('feed').lastChild.remove();
+  }
+  function addEvent(ev){
+    MP.log.push(ev);
+    if (ev.type === 'kill') feed(`${esc(ev.shooter)} ${ICON_KILL} ${esc(ev.victim)}${ev.head ? ' <span style="color:#ffd23f">HEADSHOT</span>' : ''}`);
+  }
+
+  function startCountdown(goal){
+    MP.goal = goal; resetMatch(); MP.state = 'count'; show('lobby', false); show('results', false); updHud();
+    ammo = MAG; reserve = 60; updAmmo();
+    let n = 3; show('count', true); $('count').textContent = n; play('dry', .8, 1.4);
+    const iv = setInterval(() => {
+      n--;
+      if (n > 0){ $('count').textContent = n; play('dry', .8, 1.4); }
+      else if (n === 0){ $('count').textContent = 'FIGHT'; play('hit', 1, .8); MP.state = 'live'; MP.t0 = Date.now(); updHud(); }
+      else { clearInterval(iv); show('count', false); }
+    }, 800);
+  }
+
+  function onMsg(m){
+    if (!m || typeof m !== 'object') return;
+    switch (m.t){
+      case 'hello': MP.op.name = String(m.name||'Opponent').slice(0,14); lobbyUI(); updHud(); break;
+      case 'start': startCountdown(m.goal|0 || 5); break;
+      case 'hit': {           // I was hit: I am the authority for my own health
+        if (MP.state !== 'live' || MP.me.dead) return;
+        const dmg = Math.min(100, m.dmg|0), head = !!m.head;
+        MP.me.hp = Math.max(0, MP.me.hp - dmg);
+        const ev = {at: Date.now() - MP.t0, type:'hit', shooter: MP.op.name, victim: MP.me.name, dmg, head};
+        addEvent(ev); MP.send({t:'ev', ev, hp: MP.me.hp});
+        gotHit(dmg, head);
+        if (MP.me.hp <= 0){
+          MP.me.dead = performance.now(); MP.me.deaths++; MP.op.kills++;
+          const kev = {at: Date.now() - MP.t0, type:'kill', shooter: MP.op.name, victim: MP.me.name, head};
+          addEvent(kev); MP.send({t:'ev', ev:kev, hp:0, dead:true});
+          youDied(head);
+          if (MP.op.kills >= MP.goal){ MP.send({t:'end', winner: MP.op.name}); finish(MP.op.name); }
+        }
+        updHud(); break;
+      }
+      case 'ev': {            // result of my shot, decided by the victim
+        addEvent(m.ev);
+        MP.op.hp = m.hp|0;
+        if (m.ev.type === 'hit') MP.myStats.dmg += m.ev.dmg|0;
+        if (m.dead){
+          MP.op.dead = performance.now(); MP.op.deaths++; MP.me.kills++; score += 500;
+          $('kill').textContent = m.ev.head ? `HEADSHOT. ${MP.op.name.toUpperCase()} ELIMINATED` : `${MP.op.name.toUpperCase()} ELIMINATED`;
+          $('kill').animate([{opacity:0,transform:'translateX(-50%) scale(1.4)'},{opacity:1,transform:'translateX(-50%) scale(1)',offset:.15},{opacity:1,offset:.8},{opacity:0}],{duration:1600});
+          play('hit', .9, .7, .1);
+        }
+        updHud(); break;
+      }
+      case 'respawn': MP.op.hp = 100; MP.op.dead = 0; break;
+      case 'end': finish(m.winner); break;
+      case 'stats': MP.opStats = m.s; renderResults(); break;
+      case 'rematch': startCountdown(m.goal|0 || MP.goal); break;
+    }
+  }
+
+  function gotHit(dmg, head){
+    $('dmg').animate([{opacity:1},{opacity:0}],{duration:450});
+    if (navigator.vibrate) navigator.vibrate(head ? [80,40,80] : 70);
+    $('hitBy').textContent = `HIT BY ${MP.op.name.toUpperCase()}  ${head ? 'HEADSHOT ' : ''}-${dmg}`;
+    $('hitBy').animate([{opacity:1},{opacity:1,offset:.6},{opacity:0}],{duration:900});
+    $('stage').animate([{transform:'translate(0,0)'},{transform:'translate(10px,-6px)'},{transform:'translate(-8px,4px)'},{transform:'translate(0,0)'}],{duration:220});
+  }
+  function youDied(head){
+    if (MP.ended) return;
+    setAds(false);
+    $('deadTxt').textContent = `ELIMINATED BY ${MP.op.name.toUpperCase()}`;
+    show('deadOv', true);
+    let n = 3; $('deadSub').textContent = (head ? 'Headshot. ' : '') + `Respawning in ${n}`;
+    const iv = setInterval(() => {
+      n--;
+      if (MP.ended){ clearInterval(iv); show('deadOv', false); return; }
+      if (n > 0) $('deadSub').textContent = `Respawning in ${n}`;
+      else { clearInterval(iv); show('deadOv', false); MP.me.hp = 100; MP.me.dead = 0; ammo = MAG; updAmmo(); MP.send({t:'respawn'}); updHud(); }
+    }, 1000);
+  }
+
+  function finish(winner, note){
+    if (MP.ended) return;
+    MP.ended = true; MP.state = 'ended'; MP.winner = winner; MP.note = note || '';
+    show('deadOv', false); setAds(false); updHud();
+    MP.send({t:'stats', s: {...MP.myStats, name: MP.me.name}});
+    renderResults(); show('results', true);
+    const won = winner === MP.me.name;
+    play('hit', 1, won ? 1.2 : .6);
+    try {
+      const h = JSON.parse(localStorage.getItem('strike_history') || '[]');
+      h.unshift({d: Date.now(), me: MP.me.name, op: MP.op.name, won, score: `${MP.me.kills}:${MP.op.kills}`});
+      localStorage.setItem('strike_history', JSON.stringify(h.slice(0, 20)));
+    } catch(_){}
+  }
+  function statRow(name, kills, deaths, st){
+    if (!st) return `<tr><td>${esc(name)}</td><td>${kills}</td><td>${deaths}</td><td colspan="5" style="opacity:.5">waiting for stats</td></tr>`;
+    const acc = st.shots ? Math.round(st.hits/st.shots*100) + '%' : '0%';
+    return `<tr><td>${esc(name)}</td><td>${kills}</td><td>${deaths}</td><td>${st.shots}</td><td>${st.hits}</td><td>${st.heads}</td><td>${acc}</td><td>${st.dmg}</td></tr>`;
+  }
+  function opDamage(){ return MP.log.filter(e => e.type==='hit' && e.shooter === MP.op.name).reduce((a,e) => a + e.dmg, 0); }
+  function renderResults(){
+    if (!MP.ended) return;
+    const won = MP.winner === MP.me.name;
+    $('resTitle').textContent = won ? 'VICTORY' : 'DEFEAT';
+    $('resTitle').className = won ? 'win' : 'lose';
+    $('resScore').textContent = `${MP.me.name}  ${MP.me.kills} : ${MP.op.kills}  ${MP.op.name}`;
+    $('resNote').textContent = (MP.note ? MP.note + '. ' : '') + `Winner: ${MP.winner}. Loser: ${won ? MP.op.name : MP.me.name}.`;
+    const opSt = MP.opStats ? {...MP.opStats, dmg: opDamage()} : null;
+    $('resBody').innerHTML = statRow(MP.me.name + ' (you)', MP.me.kills, MP.me.deaths, MP.myStats) + statRow(MP.op.name, MP.op.kills, MP.op.deaths, opSt);
+    $('resTl').innerHTML = MP.log.length ? MP.log.map(e => e.type === 'kill'
+        ? `<div class="k"><time>${fmtT(e.at)}</time>${esc(e.shooter)} eliminated ${esc(e.victim)}${e.head ? ' with a headshot' : ''}</div>`
+        : `<div><time>${fmtT(e.at)}</time>${esc(e.shooter)} shot ${esc(e.victim)}${e.head ? ' in the head' : ''}, ${e.dmg} damage</div>`).join('')
+      : '<div class="muted">No shots landed</div>';
+    $('rematch').style.display = MP.host && MP.conn && MP.conn.open ? '' : 'none';
+  }
+  function resultsText(){
+    const won = MP.winner === MP.me.name;
+    const lines = [`STRIKE match: ${MP.me.name} ${MP.me.kills} : ${MP.op.kills} ${MP.op.name}`, `Winner: ${MP.winner}`, `Loser: ${won ? MP.op.name : MP.me.name}`, ''];
+    for (const e of MP.log) lines.push(`${fmtT(e.at)} ${e.type === 'kill' ? `${e.shooter} eliminated ${e.victim}${e.head?' (headshot)':''}` : `${e.shooter} shot ${e.victim}, ${e.dmg} damage${e.head?' (head)':''}`}`);
+    lines.push('', 'aslanmammadli.com/strike');
+    return lines.join('\n');
+  }
+  function leave(){
+    try { MP.conn && MP.conn.close(); } catch(_){}
+    try { MP.peer && MP.peer.destroy(); } catch(_){}
+    MP.on = false; MP.state = 'idle'; MP.conn = null; MP.peer = null;
+    ['lobby','results','deadOv','count'].forEach(id => show(id, false)); updHud();
+  }
+  function renderHist(){
+    try {
+      const h = JSON.parse(localStorage.getItem('strike_history') || '[]');
+      $('hist').innerHTML = h.length ? '<div style="opacity:.6;font-weight:700;border:0">PAST MATCHES</div>' + h.slice(0,5).map(m =>
+        `<div><span>${new Date(m.d).toLocaleDateString()} vs ${esc(m.op)}</span><span style="color:${m.won?'#ffd23f':'#ff6b6b'};font-weight:800">${m.won?'WON':'LOST'} ${esc(m.score)}</span></div>`).join('') : '';
+    } catch(_){}
+  }
+  renderHist();
+
+  $('create').onclick = createMatch;
+  $('joinOpen').onclick = () => { $('joinRow').style.display = 'flex'; $('codeIn').focus(); };
+  $('join').onclick = joinMatch;
+  $('codeIn').addEventListener('keydown', e => { if (e.key === 'Enter') joinMatch(); });
+  $('startMatch').onclick = () => { const g = +$('goalSel').value || 5; MP.send({t:'start', goal:g}); startCountdown(g); };
+  $('rematch').onclick = () => { MP.send({t:'rematch', goal:MP.goal}); startCountdown(MP.goal); };
+  $('shareRes').onclick = async () => {
+    const text = resultsText();
+    try { if (navigator.share){ await navigator.share({title:'STRIKE match results', text}); return; } } catch(_){ return; }
+    try { await navigator.clipboard.writeText(text); $('shareRes').textContent = 'Copied'; setTimeout(() => $('shareRes').textContent = 'Share results', 1500); } catch(_){}
+  };
+  $('exitRes').onclick = () => { leave(); };
+  $('leave1').onclick = () => { leave(); };
+  ['lobby','results','count','deadOv'].forEach(id => $(id).addEventListener('pointerdown', e => e.stopPropagation()));
 
   // ---------- Input ----------
   function bindFire(btn){
