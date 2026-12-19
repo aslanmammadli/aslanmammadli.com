@@ -345,7 +345,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
     if (reserve === 0) reserve = 60;
     reloading = true; if (ads) setAds(false);
     $('ammo').innerHTML = '<span style="font-size:20px">RELOADING</span>';
-    play('reload', 1);
+    play('reload', 1); play('dry', .6, 1.1, 1.55);
     const start = performance.now(), dur = 1900;
     (function anim(){ const p = (performance.now()-start)/dur; drop = p < 1 ? Math.sin(p*Math.PI)*H*.35 : 0; if (p < 1) requestAnimationFrame(anim); })();
     setTimeout(() => { const take = Math.min(MAG-ammo, reserve); ammo += take; reserve -= take; reloading = false; updAmmo(); }, dur);
