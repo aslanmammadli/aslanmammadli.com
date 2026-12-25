@@ -68,3 +68,6 @@ footer{margin:96px 0 48px;padding-top:24px;border-top:1px solid var(--line);colo
 .back{display:inline-block;margin-top:48px;color:var(--fg)}
 @media (max-width:820px){.cards.three{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:560px){.cards,.cards.three{grid-template-columns:1fr}nav a{margin-left:14px}.intro{margin-top:32px}.list li{grid-template-columns:1fr;gap:0}.post-head h1{font-size:26px}}
+.prose table{display:block;overflow-x:auto;border-collapse:collapse;font-size:15px;line-height:1.5;margin:0 0 24px}
+.prose th,.prose td{text-align:left;vertical-align:top;padding:10px 14px 10px 0;border-bottom:1px solid var(--line);min-width:110px}
+.prose th{font-weight:600}
