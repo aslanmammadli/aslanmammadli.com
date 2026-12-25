@@ -50,7 +50,7 @@ The study had no control group, so it cannot prove that the method alone caused 
 
 ## The best AI language learning apps in 2026, compared
 
-This comparison uses public product and pricing information, not a lab test. Prices are for the US, were gathered in December 2026, and can vary by plan and store.
+This comparison uses public product and pricing information, not a lab test. Prices are for the US, were checked in November and December 2026, and can vary by plan and store.
 
 | App | Best for | Price | Main limit |
 | --- | --- | --- | --- |
