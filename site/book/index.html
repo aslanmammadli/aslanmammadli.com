@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-TJHP44GXYY"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  // cancel links carry a private token, so it is left out of analytics
+  gtag('config', 'G-TJHP44GXYY', {page_location: location.origin + location.pathname});
+</script>
+<meta name="color-scheme" content="light">
+<meta name="referrer" content="strict-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Book a meeting | Aslan Mammadli</title>
+<meta name="description" content="Pick a time to meet Aslan Mammadli on Google Meet.">
+<link rel="canonical" href="https://aslanmammadli.com/book/">
+<meta property="og:title" content="Book a meeting with Aslan Mammadli">
+<meta property="og:description" content="Pick a time to meet on Google Meet.">
+<meta property="og:url" content="https://aslanmammadli.com/book/">
+<meta property="og:image" content="https://aslanmammadli.com/aslan-mammadli-large.jpg">
+<link rel="stylesheet" href="/style.css">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+.wrap{max-width:860px}
+.page-title{margin-top:40px}
+.lead{margin-bottom:28px}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;color:var(--muted);font-size:15px;margin-bottom:28px}
+.meta-row span{display:inline-flex;align-items:center;gap:7px}
+svg.i{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:6px;margin-bottom:24px}
+.seg button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 14px;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--fg);border-color:var(--fg);color:#fff}
+.pick{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:48px}
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.cal-head b{font-weight:600}
+.cal-head button{border:0;background:none;width:40px;height:40px;border-radius:8px;display:grid;place-items:center}
+.cal-head button:hover:not(:disabled){background:var(--hover)}
+.cal-head button:disabled{opacity:.25;cursor:default}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.grid i{font-style:normal;font-size:13px;color:var(--faint);padding:4px 0}
+.grid button{aspect-ratio:1;border:0;border-radius:10px;background:none;font-variant-numeric:tabular-nums;color:#94a3b8;padding:0}
+.grid button:not(:disabled){background:#eff6ff;color:#1d4ed8;font-weight:600}
+.grid button:not(:disabled):hover{background:#dbeafe}
+.grid button:disabled{cursor:default}
+.grid button[aria-pressed=true]{background:var(--link)!important;color:#fff}
+.times h2{margin:8px 0 14px}
+.times .list-t{display:grid;gap:8px;max-height:380px;overflow:auto;padding:2px}
+.times .list-t button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:9px;font-weight:500;font-variant-numeric:tabular-nums}
+.times .list-t button:hover{border-color:var(--link);color:var(--link)}
+.hint{color:var(--muted);font-size:15px}
+form{max-width:440px}
+label{display:block;font-size:15px;font-weight:500;margin-bottom:18px}
+label small{font-weight:400;color:var(--faint);font-size:14px}
+input,textarea{display:block;width:100%;margin-top:6px;border:1px solid #cbd5e1;border-radius:8px;padding:9px 12px;font-weight:400;font-size:16px}
+textarea{min-height:92px;resize:vertical}
+.hp{position:absolute;left:-9999px}
+.go{background:var(--fg);color:#fff;border:0;border-radius:8px;padding:11px 20px;font-weight:500}
+.go:hover{background:#1e293b}.go:disabled{opacity:.6;cursor:default}
+.plain{border:0;background:none;padding:8px 0;color:var(--muted);display:inline-flex;gap:6px;align-items:center}
+.plain:hover{color:var(--fg)}
+.when{font-size:18px;font-weight:600;margin:12px 0 20px;line-height:1.5}
+.when span{display:block;font-size:15px;font-weight:400;color:var(--muted)}
+.err{color:#b91c1c;font-size:15px;margin:14px 0 0}
+.note{font-size:14px;color:var(--faint);margin:16px 0 0;line-height:1.6}
+.done-links{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-top:24px}
+a.go{text-decoration:none;display:inline-block}
+[hidden]{display:none!important}
+@media(max-width:700px){.pick{grid-template-columns:1fr;gap:28px}.times .list-t{grid-template-columns:repeat(3,1fr);max-height:none}header.top{flex-wrap:wrap;gap:12px}header.top nav a:first-child{margin-left:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="name" href="/">Aslan Mammadli</a>
+    <nav><a href="/about/">About</a><a href="/blog/">Blog</a><a href="/expertise/">Expertise</a><a href="/hobby/">Hobby</a></nav>
+  </header>
+  <main>
+    <h1 class="page-title" id="title" tabindex="-1">Book a meeting</h1>
+    <p class="lead" id="lead">Loading times</p>
+    <div class="meta-row" id="metaRow" hidden>
+      <span><svg class="i" viewBox="0 0 24 24"><rect x="3" y="6" width="12" height="12" rx="2"/><path d="m15 10 6-3v10l-6-3"/></svg>Google Meet</span>
+      <span><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><span id="tz"></span></span>
+    </div>
+
+    <section id="pick" style="margin-top:0" hidden>
+      <div class="seg" id="durs" role="group" aria-label="Meeting length"></div>
+      <div class="pick">
+        <div>
+          <div class="cal-head">
+            <button id="prev" aria-label="Previous month"><svg class="i" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+            <b id="month" aria-live="polite"></b>
+            <button id="next" aria-label="Next month"><svg class="i" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+          </div>
+          <div class="grid" id="grid"></div>
+        </div>
+        <div class="times"><h2 id="dayName"></h2><div class="list-t" id="times"></div><p class="hint" id="noTimes" hidden></p></div>
+      </div>
+    </section>
+
+    <section id="details" style="margin-top:0" hidden>
+      <button class="plain" id="back"><svg class="i" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg>Change time</button>
+      <div class="when" id="when"></div>
+      <form id="form">
+        <label>Name<input name="name" autocomplete="name" required maxlength="60"></label>
+        <label>Email<input name="email" type="email" autocomplete="email" required maxlength="200"></label>
+        <label>What would you like to talk about? <small>Optional</small><textarea name="note" maxlength="1000"></textarea></label>
+        <div class="hp" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>
+        <button class="go" id="submit">Book meeting</button>
+        <p class="err" id="err" role="alert" hidden></p>
+        <p class="note" id="aiNote" hidden>An AI notetaker joins the call and writes notes from the captions. See the <a href="/privacy/">privacy page</a>.</p>
+      </form>
+    </section>
+
+    <section id="done" style="margin-top:0" hidden>
+      <div class="when" id="doneWhen"></div>
+      <div class="done-links"><a class="go" id="meet" target="_blank" rel="noopener">Open Google Meet</a><a id="cancelLink">Cancel this meeting</a></div>
+    </section>
+
+    <section id="cancel" style="margin-top:0" hidden>
+      <div class="when" id="cWhen"></div>
+      <button class="go" id="doCancel">Cancel meeting</button>
+      <p class="err" id="cErr" role="alert" hidden></p>
+    </section>
+  </main>
+  <footer>© 2026 Aslan Mammadli</footer>
+</div>
+<script>
+const $ = id => document.getElementById(id), API = "/book/api";
+const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+const f = o => new Intl.DateTimeFormat("en", o);
+const fTime = f({hour:"numeric",minute:"2-digit"}), fDay = f({weekday:"long",month:"long",day:"numeric"}), fMonth = f({month:"long",year:"numeric"});
+const key = d => d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
+let info, dur, days = new Map(), month, day, slot, seq = 0;
+const tzName = tz.replace(/_/g," ");
+async function api(path, body){
+  const r = await fetch(API+path, body ? {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)} : undefined);
+  const j = await r.json().catch(() => null);
+  if(!r.ok || !j) throw Object.assign(new Error(j?.error || "Something went wrong. Please try again."), {status:r.status});
+  return j;
+}
+function show(id, title, lead){
+  for(const s of ["pick","details","done","cancel"]) $(s).hidden = s !== id;
+  $("title").textContent = title; $("lead").textContent = lead; $("lead").hidden = !lead;
+  $("metaRow").hidden = !id;
+}
+const whenText = (el, a, b) => { el.textContent = fDay.format(a); const s = document.createElement("span"); s.textContent = `${fTime.format(a)} to ${fTime.format(b)}, ${tzName} time`; el.append(s); };
+
+async function loadSlots(keep){
+  const my = ++seq;
+  $("times").replaceChildren(); $("noTimes").hidden = false; $("noTimes").textContent = "Loading times";
+  let slots;
+  try { slots = (await api("/slots?duration="+dur)).slots; }
+  catch(e){ if(my === seq) $("noTimes").textContent = "Times could not load. Please refresh the page."; return; }
+  if(my !== seq) return;
+  days = new Map();
+  for(const s of slots){ const d = new Date(s), k = key(d); days.has(k) ? days.get(k).push(d) : days.set(k,[d]); }
+  if(!keep || !days.has(key(day))) day = slots.length ? new Date(slots[0]) : null;
+  const base = day || new Date(); month = new Date(base.getFullYear(), base.getMonth(), 1);
+  drawMonth(); drawTimes();
+}
+function drawMonth(){
+  $("month").textContent = fMonth.format(month);
+  const g = $("grid"); g.replaceChildren();
+  for(let i=0;i<7;i++){ const e = document.createElement("i"); e.textContent = f({weekday:"short"}).format(new Date(2024,0,1+i)); g.append(e); }
+  const pad = (month.getDay()+6)%7, n = new Date(month.getFullYear(),month.getMonth()+1,0).getDate();
+  for(let i=1;i<=n;i++){
+    const d = new Date(month.getFullYear(),month.getMonth(),i), b = document.createElement("button"), open = days.has(key(d));
+    b.type = "button"; b.textContent = i; b.disabled = !open; b.setAttribute("aria-label", fDay.format(d)+(open?"":", no times"));
+    b.setAttribute("aria-pressed", !!day && key(d) === key(day));
+    if(i===1) b.style.gridColumnStart = pad+1;
+    b.onclick = () => { day = d; drawMonth(); drawTimes(); };
+    g.append(b);
+  }
+  const all = [...days.values()].map(a => a[0]), now = new Date();
+  $("prev").disabled = month <= new Date(now.getFullYear(),now.getMonth(),1);
+  $("next").disabled = !all.some(d => d >= new Date(month.getFullYear(),month.getMonth()+1,1));
+}
+function drawTimes(){
+  const list = day ? days.get(key(day)) || [] : [];
+  $("dayName").textContent = day ? fDay.format(day) : "";
+  $("noTimes").hidden = !!list.length; $("noTimes").textContent = "No open times right now. Please check back soon.";
+  $("times").replaceChildren(...list.map(d => { const b = document.createElement("button"); b.type="button"; b.textContent = fTime.format(d);
+    b.onclick = () => { slot = +d; whenText($("when"), d, new Date(slot+dur*6e4)); $("err").hidden = true; show("details", info.title, ""); $("form").elements.name.focus(); }; return b; }));
+}
+function drawDurs(){
+  $("durs").hidden = info.durations.length < 2;
+  $("durs").replaceChildren(...info.durations.map(d => { const b = document.createElement("button"); b.type="button"; b.textContent = d+" min"; b.setAttribute("aria-pressed", d===dur);
+    b.onclick = () => { dur = d; drawDurs(); loadSlots(true); }; return b; }));
+}
+const pickLead = () => info.durations.length > 1 ? "Choose a length, then a time that suits you." : `${dur} minutes. Choose a time that suits you.`;
+$("prev").onclick = () => { month = new Date(month.getFullYear(),month.getMonth()-1,1); drawMonth(); };
+$("next").onclick = () => { month = new Date(month.getFullYear(),month.getMonth()+1,1); drawMonth(); };
+$("back").onclick = () => show("pick", info.title, pickLead());
+$("form").onsubmit = async e => {
+  e.preventDefault(); const b = $("submit"); b.disabled = true; b.textContent = "Booking"; $("err").hidden = true;
+  try {
+    const v = Object.fromEntries(new FormData(e.target)), r = await api("/book", {...v, start:slot, duration:dur});
+    whenText($("doneWhen"), new Date(r.start), new Date(r.end));
+    $("meet").hidden = !r.meet; if(r.meet) $("meet").href = r.meet; $("cancelLink").href = r.cancel;
+    show("done", "You are booked", `Google is sending the invite and Meet link to ${v.email}.`); $("title").focus(); scrollTo(0,0);
+  } catch(x) {
+    $("err").textContent = x.message; $("err").hidden = false;
+    if(x.status === 409) loadSlots(true);
+  }
+  b.disabled = false; b.textContent = "Book meeting";
+};
+(async () => {
+  $("tz").textContent = "Times shown in "+tzName;
+  const t = new URLSearchParams(location.search).get("cancel");
+  if(t){
+    try {
+      const b = await api("/booking?t="+encodeURIComponent(t));
+      if(b.status !== "booked") return show(null, "Meeting cancelled", "This meeting is already cancelled.");
+      if(b.past) return show(null, "Meeting started", "This meeting has already started, so it can't be cancelled here.");
+      whenText($("cWhen"), new Date(b.start), new Date(b.end)); show("cancel", "Cancel this meeting?", "");
+      $("doCancel").onclick = async () => { $("doCancel").disabled = true;
+        try { await api("/cancel",{t}); show(null,"Meeting cancelled",""); const a = document.createElement("a"); a.href="/book/"; a.textContent="Book another time"; $("lead").hidden=false; $("lead").replaceChildren(a); }
+        catch(x){ $("cErr").textContent = x.message; $("cErr").hidden = false; $("doCancel").disabled = false; } };
+    } catch(x){ show(null, "Link not found", x.message); }
+    return;
+  }
+  try { info = await api("/info"); } catch { return show(null, "Book a meeting", "Booking is not available right now. Please check back soon."); }
+  if(!info.open) return show(null, "Book a meeting", "Booking is not open right now. Please check back soon.");
+  dur = info.durations.includes(30) ? 30 : info.durations[0]; $("aiNote").hidden = !info.notetaker;
+  drawDurs(); show("pick", info.title, pickLead()); loadSlots();
+})();
+</script>
+</body>
+</html>

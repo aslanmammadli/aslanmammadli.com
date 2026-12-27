@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Booking dashboard</title>
+<link rel="icon" href="/favicon-32.png">
+<style>
+:root{--fg:#0f172a;--muted:#475569;--faint:#64748b;--line:#e2e8f0;--hover:#f1f5f9;--blue:#2563eb;--red:#b91c1c;--green:#15803d}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#fff;color:var(--fg);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:820px;margin:0 auto;padding:0 20px 120px}
+header{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;padding:28px 0 0}
+h1{font-size:20px;font-weight:600;margin:0}h2{font-size:17px;font-weight:600;margin:40px 0 6px}
+p{margin:0}.sub{color:var(--muted)}
+button,select,input{font:inherit;color:inherit}
+button,.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 14px;cursor:pointer;text-decoration:none;color:var(--fg);display:inline-flex;gap:7px;align-items:center}
+button:hover,.btn:hover{background:var(--hover)}
+.primary{background:var(--fg);border-color:var(--fg);color:#fff}.primary:hover{background:#1e293b}
+.danger{color:var(--red)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+input,select{border:1px solid #cbd5e1;border-radius:8px;padding:7px 10px;background:#fff}
+svg.i{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.center{text-align:center;padding:110px 0}.center p{margin:8px 0 22px}
+.tabs{display:flex;gap:22px;border-bottom:1px solid var(--line);margin-top:22px}
+.tabs button{border:0;border-radius:0;padding:10px 0;background:none;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button[aria-selected=true]{color:var(--fg);font-weight:600;border-color:var(--fg)}
+.msg{border-radius:10px;padding:12px 16px;margin-top:20px;display:flex;flex-wrap:wrap;gap:10px 16px;justify-content:space-between;align-items:center;background:#fffbeb;color:#78350f}
+.day{display:grid;grid-template-columns:150px 1fr auto;gap:12px;align-items:start;padding:12px 0;border-bottom:1px solid var(--line)}
+.sw{display:inline-flex;align-items:center;gap:12px;cursor:pointer;min-height:38px}
+.sw input{appearance:none;width:38px;height:22px;border-radius:99px;background:#cbd5e1;border:0;padding:0;margin:0;position:relative;transition:background .15s;cursor:pointer;flex:none}
+.sw input::after{content:"";position:absolute;width:18px;height:18px;border-radius:50%;background:#fff;top:2px;left:2px;transition:left .15s}
+.sw input:checked{background:var(--blue)}.sw input:checked::after{left:18px}
+.range{display:flex;gap:8px;align-items:center;margin-bottom:8px}.range:last-child{margin-bottom:0}
+.off{color:var(--faint);line-height:38px}
+.icon{border:0;padding:9px;color:var(--faint)}.icon:hover{color:var(--fg)}
+.acts{display:flex}
+.row{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.row small{display:block;color:var(--faint);font-size:14px}
+.row input[type=text],.row input[type=email]{width:min(320px,100%)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border-radius:99px;padding:5px 13px}.chip[aria-pressed=true]{background:var(--fg);color:#fff;border-color:var(--fg)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:12px 20px;display:flex;gap:14px;justify-content:center;align-items:center}
+.bk{padding:16px 0;border-bottom:1px solid var(--line)}
+.bk .top{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between}
+.bk b{font-weight:600}.bk .top>div:last-child{display:flex;gap:8px;align-items:start}
+.bk .q{margin-top:8px;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
+.st{margin-top:6px;font-size:14px;color:var(--faint)}.st.bad{color:var(--red)}.st.ok{color:var(--green)}
+details{margin-top:10px}summary{cursor:pointer;font-weight:500}
+.notes{background:#f8fafc;border-radius:10px;padding:6px 18px 14px;margin-top:10px;overflow-wrap:anywhere}
+.notes h3{font-size:15px;font-weight:600;margin:14px 0 4px}.notes ul{margin:0;padding-left:20px}.notes p{margin:4px 0}
+.err{color:var(--red)}
+@media(max-width:600px){.day{grid-template-columns:1fr auto}.day .rs{grid-column:1/-1;grid-row:2}.day .off{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><h1>Booking dashboard</h1><div id="hdr" hidden><button id="copy">Copy booking link</button> <button id="out">Sign out</button></div></header>
+  <div id="login" class="center" hidden><h1>Sign in to manage bookings</h1><p class="sub" id="lmsg">Only the owner's Google account can open this page.</p><a class="btn primary" href="/book/api/google/login" id="signin">Sign in with Google</a></div>
+  <div id="app" hidden>
+    <div id="msgs"></div>
+    <div class="tabs" role="tablist"><button role="tab" data-t="times">My times</button><button role="tab" data-t="up">Upcoming</button><button role="tab" data-t="past">Past and notes</button></div>
+    <div id="times">
+      <div class="row" style="margin-top:12px"><div>Accept bookings</div><label class="sw"><input type="checkbox" id="open" aria-label="Accept bookings"></label></div>
+      <h2>Weekly hours</h2><div id="week"></div>
+      <div class="row"><label for="tz">Time zone</label><select id="tz"></select></div>
+      <h2>Days off</h2><p class="sub">Nobody can book on these dates.</p>
+      <div class="row"><div class="chips" id="blocked"></div><div><input type="date" id="bdate" aria-label="Date to block"> <button id="badd">Add day off</button></div></div>
+      <h2>Meeting</h2>
+      <div class="row"><label for="mtitle">Title</label><input type="text" id="mtitle" maxlength="100"></div>
+      <div class="row"><div>Lengths guests can choose</div><div class="chips" id="durs"></div></div>
+      <div class="row"><label for="buffer">Break between meetings</label><select id="buffer"></select></div>
+      <div class="row"><label for="notice">Earliest booking</label><select id="notice"></select></div>
+      <div class="row"><label for="ahead">How far ahead</label><select id="ahead"></select></div>
+      <div class="row"><div>Hide times when my calendar is busy</div><label class="sw"><input type="checkbox" id="check" aria-label="Hide times when my calendar is busy"></label></div>
+      <div class="row"><div>Claude notetaker joins calls<small>Let it in when Meet asks. Applies to new bookings.</small></div><label class="sw"><input type="checkbox" id="nt" aria-label="Claude notetaker joins calls"></label></div>
+      <div class="row"><label for="also">Also invite me at<small>Optional second email. Guests can see it.</small></label><input type="email" id="also" placeholder="name@company.com"></div>
+      <div class="row"><div>Google Calendar<small id="calmail"></small></div><a class="btn" href="/book/api/google/connect" id="connect">Connect</a></div>
+    </div>
+    <div id="up"></div><div id="past"></div>
+  </div>
+</div>
+<div class="bar" id="bar" hidden><span id="bmsg">You have unsaved changes</span><button id="undo">Undo</button><button class="primary" id="save">Save</button></div>
+<script>
+const $ = id => document.getElementById(id), API = "/book/api";
+const el = (t, p={}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; };
+const icon = d => { const s = el("span"); s.style.display="flex"; s.innerHTML = `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`; return s; };
+const I = {plus:'<path d="M12 5v14M5 12h14"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>'};
+const DAYS = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"], ORDER = [1,2,3,4,5,6,0];
+let st, s, tab = "times";
+async function api(path, method="GET", body){
+  const r = await fetch(API+path, {method, headers: body ? {"Content-Type":"application/json"} : {}, body: body && JSON.stringify(body)});
+  const j = await r.json().catch(() => null);
+  if(!r.ok || !j) throw Object.assign(new Error(j?.error || "The booking server is not answering."), {status:r.status});
+  return j;
+}
+const clone = o => JSON.parse(JSON.stringify(o));
+const label = t => { const [h,m] = t.split(":").map(Number); return t === "24:00" ? "Midnight" : `${h%12||12}:${String(m).padStart(2,"0")} ${h<12?"AM":"PM"}`; };
+const TIMES = Array.from({length:97},(_,i) => `${String(Math.floor(i/4)).padStart(2,"0")}:${String(i%4*15).padStart(2,"0")}`);
+const mark = () => { $("bar").hidden = JSON.stringify(s) === JSON.stringify(st.settings); $("bmsg").textContent = "You have unsaved changes"; $("bmsg").className = ""; };
+const opts = (sel, list, v) => { if(!list.some(o => o[0] == v)) list = [[v, String(v)], ...list]; sel.replaceChildren(...list.map(([a,b]) => el("option",{value:a,textContent:b}))); sel.value = v; };
+
+function drawWeek(){
+  $("week").replaceChildren(...ORDER.map(d => {
+    const rs = s.weekly[d], on = rs.length > 0;
+    const box = el("input",{type:"checkbox",checked:on}); box.onchange = () => { s.weekly[d] = box.checked ? [{start:"10:00",end:"17:00"}] : []; drawWeek(); mark(); };
+    const ranges = el("div",{className:"rs"}, ...(on ? rs.map((r,i) => {
+      const a = el("select",{ariaLabel:DAYS[d]+" from"}), b = el("select",{ariaLabel:DAYS[d]+" to"});
+      opts(a, TIMES.slice(0,-1).map(t => [t,label(t)]), r.start); opts(b, TIMES.filter(t => t > r.start).map(t => [t,label(t)]), r.end);
+      a.onchange = () => { r.start = a.value; if(r.end <= r.start) r.end = TIMES[Math.min(96, TIMES.indexOf(r.start)+4)]; drawWeek(); mark(); };
+      b.onchange = () => { r.end = b.value; mark(); };
+      const rm = el("button",{className:"icon",ariaLabel:"Remove these hours",title:"Remove"}, icon(I.x)); rm.onclick = () => { rs.splice(i,1); drawWeek(); mark(); };
+      return el("div",{className:"range"}, a, "to", b, rm);
+    }) : [el("div",{className:"off",textContent:"Not available"})]));
+    const acts = el("div",{className:"acts"});
+    if(on){
+      const last = rs.at(-1).end, add = el("button",{className:"icon",ariaLabel:"Add hours on "+DAYS[d],title:"Add hours",disabled:last >= "23:00"}, icon(I.plus));
+      add.onclick = () => { const i = TIMES.indexOf(last); rs.push({start:TIMES[Math.min(92,i+4)],end:TIMES[Math.min(96,i+8)]}); drawWeek(); mark(); };
+      const cp = el("button",{className:"icon",ariaLabel:`Copy ${DAYS[d]} hours to all weekdays`,title:"Copy to all weekdays"}, icon(I.copy));
+      cp.onclick = () => { for(const x of [1,2,3,4,5]) s.weekly[x] = clone(rs); drawWeek(); mark(); };
+      acts.append(add, cp);
+    }
+    return el("div",{className:"day"}, el("label",{className:"sw"}, box, DAYS[d]), ranges, acts);
+  }));
+}
+const dfmt = d => new Intl.DateTimeFormat("en",{month:"short",day:"numeric",year:"numeric",timeZone:"UTC"}).format(new Date(d+"T00:00:00Z"));
+function drawBlocked(){
+  $("blocked").replaceChildren(...(s.blocked.length ? s.blocked.map(d => { const b = el("button",{className:"chip",ariaLabel:"Remove day off "+dfmt(d)}, dfmt(d), icon(I.x)); b.onclick = () => { s.blocked = s.blocked.filter(x => x !== d); drawBlocked(); mark(); }; return b; }) : [el("span",{className:"sub",textContent:"None"})]));
+}
+function drawDurs(){
+  $("durs").replaceChildren(...[15,20,30,45,60,90].map(d => { const on = s.durations.includes(d), b = el("button",{className:"chip",textContent:d+" min"}); b.setAttribute("aria-pressed",on);
+    b.onclick = () => { if(on && s.durations.length === 1) return; s.durations = (on ? s.durations.filter(x => x !== d) : [...s.durations,d]).sort((a,b) => a-b); drawDurs(); mark(); }; return b; }));
+}
+function drawForm(){
+  drawWeek(); drawBlocked(); drawDurs();
+  $("open").checked = s.open; $("check").checked = s.checkCalendar; $("nt").checked = s.notetaker; $("mtitle").value = s.title; $("also").value = s.alsoEmail;
+  opts($("tz"), Intl.supportedValuesOf("timeZone").map(z => [z,z.replace(/_/g," ")]), s.timezone);
+  opts($("buffer"), [[0,"None"],[5,"5 minutes"],[10,"10 minutes"],[15,"15 minutes"],[30,"30 minutes"],[60,"1 hour"]], s.buffer);
+  opts($("notice"), [[0,"Any time"],[1,"1 hour before"],[4,"4 hours before"],[12,"12 hours before"],[24,"1 day before"],[48,"2 days before"],[168,"1 week before"]], s.noticeHours);
+  opts($("ahead"), [[7,"1 week"],[14,"2 weeks"],[30,"30 days"],[60,"60 days"],[90,"90 days"],[180,"180 days"]], s.daysAhead);
+  mark();
+}
+for(const [id,k,p] of [["open","open","checked"],["check","checkCalendar","checked"],["nt","notetaker","checked"],["mtitle","title","value"],["also","alsoEmail","value"],["tz","timezone","value"]]) $(id).oninput = () => { s[k] = $(id)[p]; mark(); };
+for(const [id,k] of [["buffer","buffer"],["notice","noticeHours"],["ahead","daysAhead"]]) $(id).oninput = () => { s[k] = +$(id).value; mark(); };
+$("badd").onclick = () => { const d = $("bdate").value; if(d && !s.blocked.includes(d)){ s.blocked = [...s.blocked,d].sort(); drawBlocked(); mark(); } $("bdate").value = ""; };
+$("undo").onclick = () => { s = clone(st.settings); drawForm(); };
+$("save").onclick = async () => { $("save").disabled = true; try { st = await api("/admin/settings","PUT",s); s = clone(st.settings); drawForm(); drawMsgs(); } catch(e){ $("bmsg").textContent = e.message; $("bmsg").className = "err"; } $("save").disabled = false; };
+
+// Notes are written by Claude from what was said on a call, so they are only ever added as text.
+function md(t){
+  const out = el("div",{className:"notes"}); let ul = null;
+  for(const raw of t.split("\n")){ const l = raw.trim().replace(/\*\*|`/g,""); if(!l){ ul = null; continue; }
+    const li = l.match(/^(?:[-*]|\d+\.)\s+(.*)/), h = l.match(/^#+\s+(.*)/);
+    if(li){ if(!ul) out.append(ul = el("ul")); ul.append(el("li",{textContent:li[1].replace(/^\[ \]\s*/,"")})); }
+    else { ul = null; out.append(h ? el("h3",{textContent:h[1]}) : el("p",{textContent:l})); } }
+  return out;
+}
+function drawBookings(){
+  const now = Date.now(), day = new Intl.DateTimeFormat("en",{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZone:st.settings.timezone}), tm = new Intl.DateTimeFormat("en",{hour:"numeric",minute:"2-digit",timeZone:st.settings.timezone});
+  const card = b => {
+    const right = el("div"), past = b.end < now;
+    if(!past && b.status === "booked"){
+      if(b.meet) right.append(el("a",{className:"btn",href:b.meet,target:"_blank",rel:"noopener",textContent:"Join"}));
+      if(b.start > now){ const c = el("button",{className:"danger",textContent:"Cancel"}); c.onclick = async () => {
+        if(!c.dataset.sure){ c.dataset.sure = 1; c.textContent = "Cancel and email guest?"; return; }
+        c.disabled = true; try { st = await api("/admin/cancel","POST",{id:b.id}); drawBookings(); } catch(e){ c.disabled = false; c.textContent = e.message; } }; right.append(c); }
+    }
+    const e = el("div",{className:"bk"}, el("div",{className:"top"}, el("div",{}, el("b",{textContent:b.name}), el("div",{className:"sub",textContent:b.email}), el("div",{textContent:`${day.format(b.start)} to ${tm.format(b.end)}`})), right));
+    if(b.note) e.append(el("div",{className:"q",textContent:b.note}));
+    const line = (t,c="") => e.append(el("div",{className:"st "+c,textContent:t}));
+    if(b.status === "cancelled") line("Cancelled");
+    else if(b.notesStatus === "joining") line(b.live ? "Claude is in the call taking notes" : "Claude is waiting to be let in");
+    else if(b.notesStatus === "transcribed") line(b.notesError || "Claude is writing the notes", b.notesError ? "bad" : "");
+    else if(b.notesStatus === "error") line(b.notesError, "bad");
+    else if(!past && !b.notetaker) line("No notetaker on this call");
+    if(b.notes) e.append(el("details",{open:false}, el("summary",{textContent:"Notes"}), md(b.notes)));
+    if(b.transcript?.length && b.notesStatus !== "joining"){
+      const text = b.transcript.map(t => `${t.who}: ${t.text}`).join("\n\n"), cp = el("button",{textContent:"Copy transcript"}); cp.onclick = async () => { await navigator.clipboard.writeText(text); cp.textContent = "Copied"; };
+      const box = el("div",{className:"notes",textContent:text}); box.style.whiteSpace = "pre-wrap"; box.style.paddingTop = "14px"; cp.style.marginTop = "10px";
+      e.append(el("details",{}, el("summary",{textContent:"Transcript"}), cp, box)); }
+    return e;
+  };
+  const up = st.bookings.filter(b => b.status === "booked" && b.end >= now), past = st.bookings.filter(b => !up.includes(b)).reverse();
+  const fill = (id, l, m) => $(id).replaceChildren(...(l.length ? l.map(card) : [el("p",{className:"sub",textContent:m,style:"padding:32px 0"})]));
+  fill("up", up, "No upcoming meetings yet."); fill("past", past, "Past meetings and Claude's notes will show here.");
+}
+function drawMsgs(){
+  const m = [], c = st.calendar;
+  $("calmail").textContent = c ? c.email : "Not connected"; $("connect").textContent = c ? "Change" : "Connect";
+  if(!c || c.broken) m.push(el("div",{className:"msg"}, c ? "Google Calendar lost access. Guests can't book until you reconnect." : "Connect Google Calendar to start taking bookings.", el("a",{className:"btn primary",href:"/book/api/google/connect",textContent:c?"Reconnect":"Connect calendar"})));
+  if(st.settings.notetaker && !st.bot) m.push(el("div",{className:"msg",textContent:"The notetaker is not running on the server, so nobody will take notes."}));
+  const e = new URLSearchParams(location.search).get("e"); if(e === "scope") m.push(el("div",{className:"msg",textContent:"Google did not give calendar access. Connect again and tick both calendar boxes."}));
+  $("msgs").replaceChildren(...m);
+}
+function show(t){ tab = t; for(const b of document.querySelectorAll("[data-t]")) b.setAttribute("aria-selected", b.dataset.t === t); for(const x of ["times","up","past"]) $(x).hidden = x !== t; }
+for(const b of document.querySelectorAll("[data-t]")) b.onclick = () => show(b.dataset.t);
+$("copy").onclick = async () => { await navigator.clipboard.writeText(location.origin+"/book"); $("copy").textContent = "Copied"; setTimeout(() => $("copy").textContent = "Copy booking link", 1500); };
+$("out").onclick = async () => { await api("/admin/logout","POST",{}); location.href = "/book/dashboard/"; };
+addEventListener("beforeunload", e => { if(!$("bar").hidden) e.preventDefault(); });
+(async () => {
+  try { st = await api("/admin/state"); } catch(x){
+    $("login").hidden = false; const e = new URLSearchParams(location.search).get("e");
+    if(x.status !== 401){ $("lmsg").textContent = "The booking server is not running yet."; $("signin").hidden = true; }
+    else if(e === "owner") $("lmsg").textContent = "That Google account can't open this page. Use the owner's account.";
+    else if(e) $("lmsg").textContent = "Sign in did not finish. Please try again.";
+    return;
+  }
+  s = clone(st.settings); $("app").hidden = $("hdr").hidden = false; drawForm(); drawMsgs(); drawBookings(); show("times");
+  setInterval(async () => { if(tab === "times" || document.querySelector("details[open],[data-sure]")) return; try { const n = await api("/admin/state"); st.bookings = n.bookings; st.bot = n.bot; st.calendar = n.calendar; drawBookings(); drawMsgs(); } catch {} }, 20000);
+})();
+</script>
+</body>
+</html>
