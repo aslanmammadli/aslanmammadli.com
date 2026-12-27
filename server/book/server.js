@@ -6,7 +6,7 @@ import http from "node:http";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { buildSlots, cleanSettings, DEFAULTS, EMAIL } from "./lib.js";
+import { buildSlots, cleanSettings, forLink, DEFAULTS, EMAIL } from "./lib.js";
 
 const E = process.env;
 const BASE = E.BASE_URL || "https://aslanmammadli.com";
@@ -108,7 +108,7 @@ async function createEvent(b) {
   const lines = [`Need to change the time? Cancel here and book again: ${cancel}`];
   if (b.notetaker) lines.push("An AI notetaker will join this call, save the captions as a transcript and write notes from it. Reply to this invite if you would rather it did not.");
   let ev = await cal("POST", "/calendars/primary/events?conferenceDataVersion=1&sendUpdates=all", {
-    summary: `${s.title} (${b.name})`, description: lines.join("\n\n"),
+    summary: `${b.title} (${b.name})`, description: lines.join("\n\n"),
     start: { dateTime: new Date(b.start).toISOString() }, end: { dateTime: new Date(b.end).toISOString() },
     attendees, guestsCanInviteOthers: false,
     conferenceData: { createRequest: { requestId: b.id, conferenceSolutionKey: { type: "hangoutsMeet" } } },
@@ -222,12 +222,17 @@ function byToken(t) {
 /* ---------- routes ---------- */
 const routes = {
   "GET /health": (q, r) => send(r, 200, { ok: true }),
-  "GET /info": (q, r) => send(r, 200, { open: !!ready(), title: db.settings.title, durations: db.settings.durations, notetaker: db.settings.notetaker }),
+  "GET /info": (q, r, url) => {
+    limit("info" + ip(q), 120, 6e4);
+    const c = forLink(db.settings, url.searchParams.get("link"));
+    if (!c) throw fail(404, "This booking link does not exist.");
+    send(r, 200, { open: !!ready(), title: c.title, durations: c.durations, notetaker: c.notetaker });
+  },
   "GET /slots": async (q, r, url) => {
     limit("slots" + ip(q), 120, 6e4);
-    const d = Number(url.searchParams.get("duration"));
-    if (!ready() || !db.settings.durations.includes(d)) return send(r, 200, { slots: [] });
-    send(r, 200, { slots: buildSlots(db.settings, d, await busyTimes()) });
+    const d = Number(url.searchParams.get("duration")), c = forLink(db.settings, url.searchParams.get("link"));
+    if (!ready() || !c?.durations.includes(d)) return send(r, 200, { slots: [] });
+    send(r, 200, { slots: buildSlots(c, d, await busyTimes()) });
   },
   "POST /book": async (q, r) => {
     const x = await readBody(q);
@@ -239,11 +244,13 @@ const routes = {
     limit("book" + ip(q), 6, 36e5);
     const b = await lock(async () => {
       if (!ready()) throw fail(503, "Booking is closed right now.");
+      const c = forLink(db.settings, x.link ? String(x.link) : "");
+      if (!c) throw fail(404, "This booking link does not exist.");
       if (active().filter(b => b.email === email && b.start > Date.now()).length >= 3) throw fail(429, "You already have 3 upcoming meetings.");
-      if (!db.settings.durations.includes(duration) || !buildSlots(db.settings, duration, await busyTimes(true)).includes(start)) throw fail(409, "That time was just taken. Please pick another.");
+      if (!c.durations.includes(duration) || !buildSlots(c, duration, await busyTimes(true)).includes(start)) throw fail(409, "That time was just taken. Please pick another.");
       limit("all", 40, 864e5);
       const b = { id: crypto.randomBytes(9).toString("hex"), token: crypto.randomBytes(18).toString("hex"), name, email, note: String(x.note || "").trim().slice(0, 1000),
-        start, end: start + duration * 6e4, status: "booked", created: Date.now(), notetaker: db.settings.notetaker };
+        start, end: start + duration * 6e4, status: "booked", created: Date.now(), notetaker: c.notetaker, title: c.title, link: x.link ? String(x.link) : "" };
       const ev = await createEvent(b);
       b.eventId = ev.id; b.meet = ev.hangoutLink || "";
       db.bookings.push(b); fbCache = null; save();
@@ -308,6 +315,12 @@ http.createServer(async (req, res) => {
       const f = Object.hasOwn(internal, `${req.method} ${req.url}`) && internal[`${req.method} ${req.url}`];
       if (!f || !crypto.timingSafeEqual(got, want)) return send(res, 404, { error: "Not found" });
       return send(res, 200, f(await readBody(req, 8e6)));
+    }
+    const pg = req.method === "GET" && req.url.split("?")[0].match(/^\/book\/([a-z0-9-]*)\/?$/);
+    if (pg && pg[1] !== "api") { // the booking page: /book/ and /book/<link>
+      const html = fs.readFileSync(path.join(E.PAGE_DIR || "/page", "index.html"));
+      res.writeHead(forLink(db.settings, pg[1]) ? 200 : 404, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache", ...(pg[1] ? { "X-Robots-Tag": "noindex" } : {}) });
+      return res.end(html);
     }
     const url = new URL(req.url, BASE), p = url.pathname.replace(/^\/book\/api/, "");
     const h = Object.hasOwn(routes, `${req.method} ${p}`) && routes[`${req.method} ${p}`];

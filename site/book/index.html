@@ -138,6 +138,7 @@ const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
 const f = o => new Intl.DateTimeFormat("en", o);
 const fTime = f({hour:"numeric",minute:"2-digit"}), fDay = f({weekday:"long",month:"long",day:"numeric"}), fMonth = f({month:"long",year:"numeric"});
 const key = d => d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
+const LINK = (location.pathname.match(/^\/book\/([a-z0-9-]+)\/?$/) || [])[1] || "", linkQ = LINK ? "link="+encodeURIComponent(LINK) : "";
 let info, dur, days = new Map(), month, day, slot, seq = 0;
 const tzName = tz.replace(/_/g," ");
 async function api(path, body){
@@ -157,7 +158,7 @@ async function loadSlots(keep){
   const my = ++seq;
   $("times").replaceChildren(); $("noTimes").hidden = false; $("noTimes").textContent = "Loading times";
   let slots;
-  try { slots = (await api("/slots?duration="+dur)).slots; }
+  try { slots = (await api("/slots?duration="+dur+(LINK ? "&"+linkQ : ""))).slots; }
   catch(e){ if(my === seq) $("noTimes").textContent = "Times could not load. Please refresh the page."; return; }
   if(my !== seq) return;
   days = new Map();
@@ -202,7 +203,7 @@ $("back").onclick = () => show("pick", info.title, pickLead());
 $("form").onsubmit = async e => {
   e.preventDefault(); const b = $("submit"); b.disabled = true; b.textContent = "Booking"; $("err").hidden = true;
   try {
-    const v = Object.fromEntries(new FormData(e.target)), r = await api("/book", {...v, start:slot, duration:dur});
+    const v = Object.fromEntries(new FormData(e.target)), r = await api("/book", {...v, start:slot, duration:dur, link:LINK});
     whenText($("doneWhen"), new Date(r.start), new Date(r.end));
     $("meet").hidden = !r.meet; if(r.meet) $("meet").href = r.meet; $("cancelLink").href = r.cancel;
     show("done", "You are booked", `Google is sending the invite and Meet link to ${v.email}.`); $("title").focus(); scrollTo(0,0);
@@ -222,12 +223,12 @@ $("form").onsubmit = async e => {
       if(b.past) return show(null, "Meeting started", "This meeting has already started, so it can't be cancelled here.");
       whenText($("cWhen"), new Date(b.start), new Date(b.end)); show("cancel", "Cancel this meeting?", "");
       $("doCancel").onclick = async () => { $("doCancel").disabled = true;
-        try { await api("/cancel",{t}); show(null,"Meeting cancelled",""); const a = document.createElement("a"); a.href="/book/"; a.textContent="Book another time"; $("lead").hidden=false; $("lead").replaceChildren(a); }
+        try { await api("/cancel",{t}); show(null,"Meeting cancelled",""); const a = document.createElement("a"); a.href=location.pathname; a.textContent="Book another time"; $("lead").hidden=false; $("lead").replaceChildren(a); }
         catch(x){ $("cErr").textContent = x.message; $("cErr").hidden = false; $("doCancel").disabled = false; } };
     } catch(x){ show(null, "Link not found", x.message); }
     return;
   }
-  try { info = await api("/info"); } catch { return show(null, "Book a meeting", "Booking is not available right now. Please check back soon."); }
+  try { info = await api("/info"+(LINK ? "?"+linkQ : "")); } catch(x) { if(x.status === 404 && LINK) return show(null, "Link not found", "This booking link does not exist. Please check the address you were sent."); return show(null, "Book a meeting", "Booking is not available right now. Please check back soon."); }
   if(!info.open) return show(null, "Book a meeting", "Booking is not open right now. Please check back soon.");
   dur = info.durations.includes(30) ? 30 : info.durations[0]; $("aiNote").hidden = !info.notetaker;
   drawDurs(); show("pick", info.title, pickLead()); loadSlots();

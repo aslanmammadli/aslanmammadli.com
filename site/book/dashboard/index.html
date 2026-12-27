@@ -42,6 +42,7 @@ svg.i{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .row input[type=text],.row input[type=email]{width:min(320px,100%)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{border-radius:99px;padding:5px 13px}.chip[aria-pressed=true]{background:var(--fg);color:#fff;border-color:var(--fg)}
+.lk{border:1px solid var(--line);border-radius:12px;padding:6px 18px;margin-top:18px}.lk>:last-child{border-bottom:0}.addr{display:flex;align-items:center;gap:4px;color:var(--muted)}.addr input{width:170px}
 .bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:12px 20px;display:flex;gap:14px;justify-content:center;align-items:center}
 .bk{padding:16px 0;border-bottom:1px solid var(--line)}
 .bk .top{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between}
@@ -61,7 +62,7 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:500}
   <div id="login" class="center" hidden><h1>Sign in to manage bookings</h1><p class="sub" id="lmsg">Only the owner's Google account can open this page.</p><a class="btn primary" href="/book/api/google/login" id="signin">Sign in with Google</a></div>
   <div id="app" hidden>
     <div id="msgs"></div>
-    <div class="tabs" role="tablist"><button role="tab" data-t="times">My times</button><button role="tab" data-t="up">Upcoming</button><button role="tab" data-t="past">Past and notes</button></div>
+    <div class="tabs" role="tablist"><button role="tab" data-t="times">My times</button><button role="tab" data-t="links">Links</button><button role="tab" data-t="up">Upcoming</button><button role="tab" data-t="past">Past and notes</button></div>
     <div id="times">
       <div class="row" style="margin-top:12px"><div>Accept bookings</div><label class="sw"><input type="checkbox" id="open" aria-label="Accept bookings"></label></div>
       <h2>Weekly hours</h2><div id="week"></div>
@@ -79,6 +80,7 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:500}
       <div class="row"><label for="also">Also invite me at<small>Optional second email. Guests can see it.</small></label><input type="email" id="also" placeholder="name@company.com"></div>
       <div class="row"><div>Google Calendar<small id="calmail"></small></div><a class="btn" href="/book/api/google/connect" id="connect">Connect</a></div>
     </div>
+    <div id="links"><div class="row" style="margin-top:12px"><div>Main link<small id="mainUrl"></small></div><button id="copyMain">Copy</button></div><div id="linkList"></div><p style="margin-top:20px"><button id="addLink">Add a link</button></p><p class="sub" style="margin-top:14px">Every link shares your days off, breaks and calendar, so nobody can double book you.</p></div>
     <div id="up"></div><div id="past"></div>
   </div>
 </div>
@@ -102,10 +104,12 @@ const TIMES = Array.from({length:97},(_,i) => `${String(Math.floor(i/4)).padStar
 const mark = () => { $("bar").hidden = JSON.stringify(s) === JSON.stringify(st.settings); $("bmsg").textContent = "You have unsaved changes"; $("bmsg").className = ""; };
 const opts = (sel, list, v) => { if(!list.some(o => o[0] == v)) list = [[v, String(v)], ...list]; sel.replaceChildren(...list.map(([a,b]) => el("option",{value:a,textContent:b}))); sel.value = v; };
 
-function drawWeek(){
-  $("week").replaceChildren(...ORDER.map(d => {
-    const rs = s.weekly[d], on = rs.length > 0;
-    const box = el("input",{type:"checkbox",checked:on}); box.onchange = () => { s.weekly[d] = box.checked ? [{start:"10:00",end:"17:00"}] : []; drawWeek(); mark(); };
+const drawWeek = () => drawWeekIn($("week"), s.weekly);
+function drawWeekIn(box0, week){
+  const drawWeek = () => drawWeekIn(box0, week);
+  box0.replaceChildren(...ORDER.map(d => {
+    const rs = week[d], on = rs.length > 0;
+    const box = el("input",{type:"checkbox",checked:on}); box.onchange = () => { week[d] = box.checked ? [{start:"10:00",end:"17:00"}] : []; drawWeek(); mark(); };
     const ranges = el("div",{className:"rs"}, ...(on ? rs.map((r,i) => {
       const a = el("select",{ariaLabel:DAYS[d]+" from"}), b = el("select",{ariaLabel:DAYS[d]+" to"});
       opts(a, TIMES.slice(0,-1).map(t => [t,label(t)]), r.start); opts(b, TIMES.filter(t => t > r.start).map(t => [t,label(t)]), r.end);
@@ -119,7 +123,7 @@ function drawWeek(){
       const last = rs.at(-1).end, add = el("button",{className:"icon",ariaLabel:"Add hours on "+DAYS[d],title:"Add hours",disabled:last >= "23:00"}, icon(I.plus));
       add.onclick = () => { const i = TIMES.indexOf(last); rs.push({start:TIMES[Math.min(92,i+4)],end:TIMES[Math.min(96,i+8)]}); drawWeek(); mark(); };
       const cp = el("button",{className:"icon",ariaLabel:`Copy ${DAYS[d]} hours to all weekdays`,title:"Copy to all weekdays"}, icon(I.copy));
-      cp.onclick = () => { for(const x of [1,2,3,4,5]) s.weekly[x] = clone(rs); drawWeek(); mark(); };
+      cp.onclick = () => { for(const x of [1,2,3,4,5]) week[x] = clone(rs); drawWeek(); mark(); };
       acts.append(add, cp);
     }
     return el("div",{className:"day"}, el("label",{className:"sw"}, box, DAYS[d]), ranges, acts);
@@ -129,11 +133,35 @@ const dfmt = d => new Intl.DateTimeFormat("en",{month:"short",day:"numeric",year
 function drawBlocked(){
   $("blocked").replaceChildren(...(s.blocked.length ? s.blocked.map(d => { const b = el("button",{className:"chip",ariaLabel:"Remove day off "+dfmt(d)}, dfmt(d), icon(I.x)); b.onclick = () => { s.blocked = s.blocked.filter(x => x !== d); drawBlocked(); mark(); }; return b; }) : [el("span",{className:"sub",textContent:"None"})]));
 }
-function drawDurs(){
-  $("durs").replaceChildren(...[15,20,30,45,60,90].map(d => { const on = s.durations.includes(d), b = el("button",{className:"chip",textContent:d+" min"}); b.setAttribute("aria-pressed",on);
-    b.onclick = () => { if(on && s.durations.length === 1) return; s.durations = (on ? s.durations.filter(x => x !== d) : [...s.durations,d]).sort((a,b) => a-b); drawDurs(); mark(); }; return b; }));
+function drawDurs(box = $("durs"), o = s){
+  box.replaceChildren(...[15,20,30,45,60,90].map(d => { const on = o.durations.includes(d), b = el("button",{className:"chip",textContent:d+" min"}); b.setAttribute("aria-pressed",on);
+    b.onclick = () => { if(on && o.durations.length === 1) return; o.durations = (on ? o.durations.filter(x => x !== d) : [...o.durations,d]).sort((a,b) => a-b); drawDurs(box, o); mark(); }; return b; }));
 }
+const slugify = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ə/g,"e").replace(/ı/g,"i").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40).replace(/-$/,"");
+async function copy(btn, text){ const t = btn.textContent; await navigator.clipboard.writeText(text); btn.textContent = "Copied"; setTimeout(() => btn.textContent = t, 1500); }
+function drawLinks(){
+  if(!s.links) return;
+  const row = (name, ...k) => el("div",{className:"row"}, typeof name === "string" ? el("div",{textContent:name}) : name, ...k);
+  const toggle = (on, name, f) => { const i = el("input",{type:"checkbox",checked:on,ariaLabel:name}); i.onchange = () => f(i.checked); return el("label",{className:"sw"}, i); };
+  $("linkList").replaceChildren(...s.links.map((l,i) => {
+    const title = el("input",{type:"text",value:l.title,maxLength:100,ariaLabel:"Link title",placeholder:"Investor call"}), slug = el("input",{type:"text",value:l.slug,maxLength:40,ariaLabel:"Link address",placeholder:"investors"});
+    const saved = () => st.settings.links.some(x => x.slug === l.slug), cp = el("button",{textContent:"Copy"}); const sync = () => { cp.disabled = !saved(); cp.title = cp.disabled ? "Save first" : ""; };
+    let auto = !l.slug; sync();
+    title.oninput = () => { l.title = title.value; if(auto) slug.value = l.slug = slugify(l.title); sync(); mark(); };
+    slug.oninput = () => { auto = false; l.slug = slug.value.trim().toLowerCase(); sync(); mark(); };
+    slug.onblur = () => { slug.value = l.slug = slugify(l.slug); sync(); mark(); };
+    cp.onclick = () => copy(cp, `${location.origin}/book/${l.slug}`);
+    const durs = el("div",{className:"chips"}); drawDurs(durs, l);
+    const week = el("div"); if(l.weekly) drawWeekIn(week, l.weekly);
+    const del = el("button",{className:"danger",textContent:"Delete link"}); del.onclick = () => { s.links.splice(i,1); drawLinks(); mark(); };
+    return el("div",{className:"lk"}, row("Title", title), row("Address", el("div",{className:"addr"}, "/book/", slug, cp)), row("Lengths", durs),
+      row("Claude notetaker joins", toggle(l.notetaker,"Claude notetaker joins",v => { l.notetaker = v; mark(); })),
+      row("Use different hours for this link", toggle(!!l.weekly,"Use different hours for this link",v => { l.weekly = v ? clone(s.weekly) : null; drawLinks(); mark(); })), week, row("", del));
+  }));
+}
+$("addLink").onclick = () => { s.links.push({slug:"",title:"",durations:[30],weekly:null,notetaker:s.notetaker}); drawLinks(); mark(); $("linkList").lastChild.querySelector("input").focus(); };
 function drawForm(){
+  drawLinks(); $("mainUrl").textContent = location.host+"/book"; document.querySelector("[data-t=links]").hidden = !s.links;
   drawWeek(); drawBlocked(); drawDurs();
   $("open").checked = s.open; $("check").checked = s.checkCalendar; $("nt").checked = s.notetaker; $("mtitle").value = s.title; $("also").value = s.alsoEmail;
   opts($("tz"), Intl.supportedValuesOf("timeZone").map(z => [z,z.replace(/_/g," ")]), s.timezone);
@@ -167,7 +195,7 @@ function drawBookings(){
         if(!c.dataset.sure){ c.dataset.sure = 1; c.textContent = "Cancel and email guest?"; return; }
         c.disabled = true; try { st = await api("/admin/cancel","POST",{id:b.id}); drawBookings(); } catch(e){ c.disabled = false; c.textContent = e.message; } }; right.append(c); }
     }
-    const e = el("div",{className:"bk"}, el("div",{className:"top"}, el("div",{}, el("b",{textContent:b.name}), el("div",{className:"sub",textContent:b.email}), el("div",{textContent:`${day.format(b.start)} to ${tm.format(b.end)}`})), right));
+    const e = el("div",{className:"bk"}, el("div",{className:"top"}, el("div",{}, el("b",{textContent:b.name}), el("div",{className:"sub",textContent:b.email}), el("div",{textContent:`${day.format(b.start)} to ${tm.format(b.end)}`}), b.link ? el("div",{className:"sub",textContent:b.title}) : ""), right));
     if(b.note) e.append(el("div",{className:"q",textContent:b.note}));
     const line = (t,c="") => e.append(el("div",{className:"st "+c,textContent:t}));
     if(b.status === "cancelled") line("Cancelled");
@@ -194,9 +222,9 @@ function drawMsgs(){
   const e = new URLSearchParams(location.search).get("e"); if(e === "scope") m.push(el("div",{className:"msg",textContent:"Google did not give calendar access. Connect again and tick both calendar boxes."}));
   $("msgs").replaceChildren(...m);
 }
-function show(t){ tab = t; for(const b of document.querySelectorAll("[data-t]")) b.setAttribute("aria-selected", b.dataset.t === t); for(const x of ["times","up","past"]) $(x).hidden = x !== t; }
+function show(t){ tab = t; for(const b of document.querySelectorAll("[data-t]")) b.setAttribute("aria-selected", b.dataset.t === t); for(const x of ["times","links","up","past"]) $(x).hidden = x !== t; }
 for(const b of document.querySelectorAll("[data-t]")) b.onclick = () => show(b.dataset.t);
-$("copy").onclick = async () => { await navigator.clipboard.writeText(location.origin+"/book"); $("copy").textContent = "Copied"; setTimeout(() => $("copy").textContent = "Copy booking link", 1500); };
+for(const id of ["copy","copyMain"]) $(id).onclick = () => copy($(id), location.origin+"/book");
 $("out").onclick = async () => { await api("/admin/logout","POST",{}); location.href = "/book/dashboard/"; };
 addEventListener("beforeunload", e => { if(!$("bar").hidden) e.preventDefault(); });
 (async () => {
@@ -208,7 +236,7 @@ addEventListener("beforeunload", e => { if(!$("bar").hidden) e.preventDefault();
     return;
   }
   s = clone(st.settings); $("app").hidden = $("hdr").hidden = false; drawForm(); drawMsgs(); drawBookings(); show("times");
-  setInterval(async () => { if(tab === "times" || document.querySelector("details[open],[data-sure]")) return; try { const n = await api("/admin/state"); st.bookings = n.bookings; st.bot = n.bot; st.calendar = n.calendar; drawBookings(); drawMsgs(); } catch {} }, 20000);
+  setInterval(async () => { if(tab === "times" || tab === "links" || document.querySelector("details[open],[data-sure]")) return; try { const n = await api("/admin/state"); st.bookings = n.bookings; st.bot = n.bot; st.calendar = n.calendar; drawBookings(); drawMsgs(); } catch {} }, 20000);
 })();
 </script>
 </body>

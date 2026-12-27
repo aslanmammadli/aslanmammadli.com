@@ -29,7 +29,7 @@ net=lab.get("traefik.docker.network") or next(iter(nets))
 rk=next(k for k in lab if re.match(r"traefik\.http\.routers\.[^.]+\.rule$",k) and "aslanmammadli" in lab[k])
 p="traefik.http.routers."+rk.split(".")[3]+"."
 o={"traefik.enable":"true","traefik.docker.network":net,
- "traefik.http.routers.bookapi.rule":"("+lab[rk]+") && PathPrefix(`/book/api`)",
+ "traefik.http.routers.bookapi.rule":"("+lab[rk]+") && PathPrefix(`/book/`) && !PathPrefix(`/book/dashboard`)",
  "traefik.http.routers.bookapi.priority":"1000","traefik.http.routers.bookapi.service":"bookapi",
  "traefik.http.services.bookapi.loadbalancer.server.port":"5190"}
 for s in ["entrypoints","tls","tls.certresolver"]:
@@ -41,7 +41,7 @@ print(net, " ".join("--label "+shlex.quote(k+"="+v) for k,v in o.items()))')
 docker network inspect booknet >/dev/null 2>&1 || docker network create booknet >/dev/null
 docker rm -f book >/dev/null 2>&1 || true
 eval docker create --name book --restart always --user 1000:1000 --network '"$NET"' --env-file /etc/book-api.env \
-  -e HOST=0.0.0.0 -e DATA_DIR=/data -v '"$DIR"':/app:ro -v /var/lib/book:/data "$LABELS" node:22-alpine node /app/server.js >/dev/null
+  -e HOST=0.0.0.0 -e DATA_DIR=/data -v '"$DIR"':/app:ro -v '"$(cd "$DIR/../../site/book" && pwd)"':/page:ro -v /var/lib/book:/data "$LABELS" node:22-alpine node /app/server.js >/dev/null
 docker network connect booknet book
 docker start book >/dev/null
 echo "Booking server started. Building the notetaker, the first time takes a few minutes."
